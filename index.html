@@ -20,7 +20,8 @@
 <div class="wrap">
 <header>
   <h1><span class="logo">🦖</span>小托词汇<span class="logo">⭐</span></h1>
-  <p>按遗忘曲线间隔重复 · 5阶段1422词 · 点卡片翻面 · 大按钮好按</p>
+  <button id="realBtn" title="真人发音/机器发音切换">🎧 真人</button>
+  <button id="voiceBtn" title="切换发音声音">🔊 女声</button>
 </header>
 
 <div class="tabs">
@@ -455,26 +456,61 @@ if('serviceWorker' in navigator){
 
 /* ---------- 1. TTS 引擎（iOS/微信/Safari/Chrome 通用） ---------- */
 var TTS={
-  voice:null, ready:false, rate:0.85,
+  voices:[], ready:false, rate:0.85,
+  mode:'girl',            // girl | boy | uk | us
+  cur:null,
+  KEY:'xiaotuo_voice_mode',
+  FEMALE:['samantha','karen','moira','tessa','fiona','serena','kate','libby','hazel','susan','allison','ava','alli','jenny','aria','jane','zira','google uk english female','google us english','microsoft aria','microsoft jenny','microsoft michelle','microsoft zira','microsoft libby','microsoft hazel'],
+  MALE:['daniel','oliver','george','arthur','alex','fred','tom','robert','microsoft david','microsoft mark','microsoft guy','google uk english male'],
+  CUTE:['samantha','moira','tessa','fiona','kate','serena','libby','aria','alli','ava','jenny'],
   init:function(){
     if(!('speechSynthesis' in window)) return;
     var self=this;
+    try{ this.mode=localStorage.getItem(this.KEY)||'girl'; }catch(e){}
     function pick(){
       var vs=speechSynthesis.getVoices()||[];
       if(!vs.length) return;
-      // 优先英式女声，其次任意 en-GB，再退到 en-US
-      var want=['Google UK English Female','Microsoft Libby','Microsoft Hazel','Daniel','Serena','Kate'];
-      var i,v;
-      for(i=0;i<want.length;i++){
-        for(var j=0;j<vs.length;j++){ if(vs[j].name.indexOf(want[i])>=0){ self.voice=vs[j]; self.ready=true; return; } }
-      }
-      for(i=0;i<vs.length;i++){ if(/en-GB/i.test(vs[i].lang)){ self.voice=vs[i]; self.ready=true; return; } }
-      for(i=0;i<vs.length;i++){ if(/^en/i.test(vs[i].lang)){ self.voice=vs[i]; self.ready=true; return; } }
+      self.voices=vs; self.ready=true;
+      self.cur=self.pickVoice(self.mode);
+      if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){self.paint();});}else self.paint();
     }
     pick();
     speechSynthesis.onvoiceschanged=pick;
   },
-  // iOS 需要用户手势解锁：首次任意点击时播一段空音频
+  pickVoice:function(mode){
+    var vs=this.voices||[]; if(!vs.length) return null;
+    var i,j,n;
+    function has(arr,key){ for(i=0;i<arr.length;i++){ for(j=0;j<vs.length;j++){
+      n=(vs[j].name||'')+' '+(vs[j].voiceURI||''); n=n.toLowerCase();
+      if(n.indexOf(arr[i])>=0) return vs[j]; } } return null; }
+    var v;
+    if(mode==='girl'){
+      v=has(this.CUTE,null); if(v) return v;
+      v=has(this.FEMALE,null); if(v) return v;
+      for(j=0;j<vs.length;j++){ if(/en/i.test(vs[j].lang||'')) return vs[j]; }
+      return vs[0];
+    }
+    if(mode==='boy'){
+      v=has(this.MALE,null); if(v) return v;
+      for(j=0;j<vs.length;j++){ if(/en/i.test(vs[j].lang||'')) return vs[j]; }
+      return vs[0];
+    }
+    if(mode==='uk'){ for(j=0;j<vs.length;j++){ if(/en-GB/i.test(vs[j].lang||'')) return vs[j]; } return this.pickVoice('girl'); }
+    if(mode==='us'){ for(j=0;j<vs.length;j++){ if(/en-US/i.test(vs[j].lang||'')) return vs[j]; } return this.pickVoice('girl'); }
+    return vs[0];
+  },
+  setMode:function(m){
+    this.mode=m; try{ localStorage.setItem(this.KEY,m); }catch(e){}
+    this.cur=this.pickVoice(m); this.paint();
+    this.say('hello');
+  },
+  LABEL:{girl:'🔊 女声',boy:'🔊 男声',uk:'🔊 英式',us:'🔊 美式'},
+  paint:function(){
+    var b=document.getElementById('voiceBtn'); if(!b) return;
+    b.textContent=this.LABEL[this.mode]||'🔊 声音';
+    var n=this.cur?(this.cur.name||''):'';
+    b.title=n?('当前：'+n+'（点按切换）'):'点按切换声音';
+  },
   unlock:function(){
     if(this._unlocked) return;
     this._unlocked=true;
@@ -492,12 +528,371 @@ var TTS={
     try{
       speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(text);
-      if(this.voice) u.voice=this.voice; else u.lang='en-GB';
-      u.rate=rate||this.rate; u.pitch=1; u.volume=1;
+      var v=this.cur||this.pickVoice(this.mode);
+      if(v){ u.voice=v; u.lang=v.lang||'en-GB'; } else u.lang='en-GB';
+      u.rate=rate||this.rate;
+      // 女声略升调，更软萌；男声压低一点
+      u.pitch=(this.mode==='girl')?1.18:(this.mode==='boy'?0.85:1);
+      u.volume=1;
       speechSynthesis.speak(u);
     }catch(e){}
   },
   stop:function(){ try{ speechSynthesis.cancel(); }catch(e){} }
+};
+
+/* ================= 真人发音引擎（联网优先 / 断网回落 TTS） ================= */
+var AUDIO={
+  KEY:'xiaotuo_realvoice',
+  on:true,
+  cache:(function(){ try{return JSON.parse(localStorage.getItem('xiaotuo_audio_idx')||'{}');}catch(e){return {};} })(),
+  mem:{}, playing:null, idxPromise:null, _idx:null,
+  // 有道：国内可达性最好；dictionaryapi：海外备用
+  SRV:[
+    {n:'youdao', u:function(w){return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type=1';}},
+    {n:'youdao2',u:function(w){return 'https://dict.youdao.com/dictvoice?le=eng&audio='+encodeURIComponent(w)+'&type=2';}},
+    {n:'dictapi',u:function(w){return 'https://api.dictionaryapi.dev/media/pronunciations/en/'+encodeURIComponent(w.toLowerCase().replace(/\s+/g,'-'))+'-uk.mp3';}}
+  ],
+  init:function(){ try{ var v=localStorage.getItem(this.KEY); if(v==='0') this.on=false; }catch(e){} this.openDB(); },
+  setOn:function(v){ this.on=!!v; try{ localStorage.setItem(this.KEY,this.on?'1':'0'); }catch(e){} },
+  /* ---- IndexedDB 音频缓存 ---- */
+  openDB:function(){
+    var self=this;
+    try{
+      this._req=indexedDB.open('xiaotuo_audio',1);
+      this._req.onupgradeneeded=function(e){ var db=e.target.result;
+        if(!db.objectStoreNames.contains('a')) db.createStore; };
+      this._req.onsuccess=function(e){ self._db=e.target.result; };
+    }catch(e){}
+  },
+  dbGet:function(k,cb){
+    try{ if(!this._db){ cb(null); return; }
+      var r=this._db.transaction('a','readonly').objectStore('a').get(k);
+      r.onsuccess=function(){ cb(r.result||null); }; r.onerror=function(){ cb(null); };
+    }catch(e){ cb(null); }
+  },
+  dbPut:function(k,v){ try{ if(!this._db) return;
+      this._db.transaction('a','readwrite').objectStore('a').put(v,k);
+    }catch(e){} },
+  /* ---- 取音频 URL（内存→IDB→网络） ---- */
+  resolve:function(word,cb){
+    var w=word.toLowerCase(), self=this;
+    if(this.mem[w]){ cb(this.mem[w]); return; }
+    try{
+      this.dbGet(w,function(blob){
+        if(blob){ self.mem[w]=URL.createObjectURL(blob); cb(self.mem[w]); }
+        else self.fetchNet(w,cb);
+      });
+    }catch(e){ this.fetchNet(w,cb); }
+  },
+  fetchNet:function(w,cb){
+    var self=this, i=0;
+    function next(){
+      if(i>=self.SRV.length){ cb(null); return; }
+      var s=self.SRV[i++], u=s.u(w);
+      var t=setTimeout(function(){ x.abort(); next(); },5000);
+      var x=new XMLHttpRequest();
+      x.open('GET',u,true); x.responseType='blob';
+      x.onload=function(){
+        clearTimeout(t);
+        if(x.status>=200&&x.status<300&&x.response&&x.response.size>800){
+          var url=URL.createObjectURL(x.response);
+          self.mem[w]=url; self.dbPut(w,x.response);
+          try{ self.cache[w]=s.n; self.saveIdx(); }catch(e){}
+          cb(url);
+        } else next();
+      };
+      x.onerror=function(){ clearTimeout(t); next(); };
+      x.ontimeout=function(){ clearTimeout(t); next(); };
+      try{ x.send(); }catch(e){ clearTimeout(t); next(); }
+    }
+    next();
+  },
+  saveIdx:function(){ try{ localStorage.setItem('xiaotuo_audio_idx',JSON.stringify(this.cache)); }catch(e){} },
+  /* ---- 播放：真人优先，失败回落 TTS ---- */
+  play:function(word,rate,onEnd){
+    if(!this.on){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); return false; }
+    var self=this, el=this.playing;
+    this.stop();
+    this.resolve(word,function(url){
+      if(!url){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); return; }
+      try{
+        var a=new Audio(url);
+        a.playbackRate=Math.max(0.5,Math.min(1.4,rate||1));
+        a.preservesPitch=true;
+        try{ a.audioCtx; }catch(e){}
+        a.onended=function(){ self.playing=null; onEnd&&onEnd(); };
+        a.onerror=function(){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); };
+        self.playing=a;
+        var p=a.play(); if(p&&p.catch) p.catch(function(){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); });
+      }catch(e){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); }
+    });
+    return true;
+  },
+  playSlice:function(word,start,end,rate){
+    var self=this;
+    this.resolve(word,function(url){
+      if(!url){ TTS.say(word,0.6); return; }
+      try{
+        var a=new Audio(url);
+        a.playbackRate=Math.max(0.5,Math.min(1.4,rate||0.85));
+        a.onloadedmetadata=function(){
+          try{
+            if(a.duration&&a.duration>0&&a.duration<60&&end<a.duration){
+              a.currentTime=start;
+              var t=setInterval(function(){
+                if(a.currentTime>=end||a.ended){ clearInterval(t); try{a.pause();}catch(e){} }
+              },60);
+              setTimeout(function(){ clearInterval(t); try{a.pause();}catch(e){} },(end-start)*1000/(rate||0.85)+500);
+            }
+          }catch(e){}
+        };
+        var p=a.play(); if(p&&p.catch) p.catch(function(){ TTS.say(word,0.6); });
+      }catch(e){ TTS.say(word,0.6); }
+    });
+  },
+  stop:function(){
+    if(this.playing){ try{ this.playing.pause(); this.playing.src=''; }catch(e){} this.playing=null; }
+    try{ speechSynthesis.cancel(); }catch(e){}
+  },
+  clearCache:function(){ this.mem={}; try{ this.cache={}; localStorage.removeItem('xiaotuo_audio_idx');
+      indexedDB.deleteDatabase('xiaotuo_audio'); }catch(e){} }
+};
+try{ indexedDB.open('xiaotuo_audio',1).onupgradeneeded=function(e){
+  var db=e.target.result; if(!db.objectStoreNames.contains('a')) db.createObjectStore('a'); }; }catch(e){}
+
+/* ================= 重音标注（内置词典 + 规则推断） ================= */
+var STRESS={
+D:{
+ principal:[0], cafeteria:[2], substitute:[0], announcement:[1], microphone:[0], rehearsal:[1],
+ performance:[1], audience:[0], orchestra:[0], instrument:[0], symphony:[0], composer:[1],
+ concert:[0], applause:[1], costume:[0], backstage:[2], spotlight:[0], script:[0], cast:[0],
+ encyclopedia:[3], laboratory:[1], telescope:[0], volcano:[1], electricity:[2], experiment:[1],
+ skeleton:[0], ambulance:[0], architect:[0], construction:[1], exhibit:[1], sculpture:[0],
+ museum:[1], gallery:[0], fossil:[0], dinosaur:[0], stomachache:[0], thermometer:[2],
+ magnify:[0], planetarium:[2], decision:[1], discuss:[1], excuse:[1], explanation:[2],
+ graduate:[0], homework:[0], improve:[1], interrupt:[2], library:[0], permission:[1],
+ recess:[1], kindergarten:[0], announce:[1], assembly:[1], attendance:[1], assignment:[1],
+ behavior:[1], complain:[1], neighbor:[0], bully:[0], hallway:[0], locker:[0],
+ presentation:[2], partner:[0], project:[0], grade:[0], trouble:[0], middle:[0],
+ popularity:[2], embarrass:[1], awkward:[0], detention:[1], jealous:[0], annoyed:[1],
+ frustrated:[1], desperate:[0], ignore:[1], avoid:[1], apologize:[1], forgive:[1],
+ galaxy:[0], gravity:[0], meteor:[0], meteorite:[0], orbit:[0], satellite:[0],
+ universe:[0], habitat:[0], species:[0], ecosystem:[0], climate:[0], temperature:[0],
+ rainfall:[0], desert:[0], jungle:[0], ocean:[0], island:[0], mountain:[0], valley:[0],
+ earthquake:[0], erosion:[1], extinct:[1], survive:[1], adapt:[1], energy:[0],
+ solar:[0], fuel:[0], pollution:[1], recycle:[2], curious:[0], explore:[1],
+ discover:[1], investigate:[1], question:[0], answer:[0], theory:[0], proof:[0],
+ evidence:[0], fact:[0], truth:[0], believe:[1], doubt:[0], guess:[0], predict:[1],
+ result:[1], conclusion:[1], explain:[1], describe:[1], compare:[1], contrast:[0],
+ measure:[0], calculate:[0], record:[0], note:[0], label:[0], chart:[0], graph:[0],
+ diagram:[0], model:[0], sample:[0], specimen:[0], tool:[0], device:[1], machine:[1],
+ engine:[0], force:[0], motion:[0], speed:[0], distance:[0], direction:[1], position:[1],
+ balance:[0], pressure:[0], volume:[0], mass:[0], density:[0], friction:[0], magnet:[0],
+ current:[0], circuit:[0], voltage:[0], light:[0], sound:[0], wave:[0], chocolate:[0],
+ family:[0], animal:[0], general:[0], interesting:[0], every:[0], several:[0], different:[0],
+ separate:[0], celebrate:[0], vegetable:[0], comfortable:[0], convenient:[1], experience:[1],
+ important:[1], together:[1], umbrella:[1], banana:[1], potato:[1], tomato:[1], avocado:[1],
+ computer:[1], communication:[2], education:[2], information:[2], preparation:[2],
+ adventure:[1], attention:[1], direction:[1], invention:[1], suggestion:[1], tradition:[1],
+ understand:[2], understand:[2], dictionary:[0], bookstore:[0], classroom:[0], playground:[0],
+ everything:[0], nothing:[0], something:[0], everybody:[0], yesterday:[0], tomorrow:[1],
+ breakfast:[0], playground:[0], homework:[0], newspaper:[0], businessman:[0],
+ photograph:[0], photography:[2], photograph:[0], paragraph:[0], autobiography:[4],
+ encyclopedia:[3], vocabulary:[1], pronunciation:[2], conversation:[2], congratulate:[1],
+ imagination:[1], determination:[1], investigation:[1], combination:[1], preparation:[2],
+ introduction:[2], production:[1], translation:[2], population:[2], competition:[2],
+ repetition:[2], permission:[1], admission:[1], commission:[1], tradition:[1],
+ addition:[1], condition:[1], definition:[2], direction:[1], correction:[1],
+ advantage:[2], disadvantage:[3], environment:[1], entertainment:[2], government:[0],
+ development:[1], improvement:[1], agreement:[1], movement:[0], equipment:[1],
+ apartment:[1], department:[1], appointment:[1], amusement:[1], excitement:[1],
+ statement:[0], equipment:[1], instrument:[0], monument:[0], compliment:[0],
+ medicine:[0], exercise:[0], favourite:[0], favourite:[0], library:[0], ordinarily:[0],
+ temporary:[0], contemporary:[1], necessary:[0], unnecessary:[2], especially:[1],
+ finally:[0], usually:[0], really:[0], probably:[0], possibly:[0], actually:[0],
+ basically:[0], finally:[0], lucky:[0], happy:[0], sunny:[0], funny:[0], silly:[0],
+ candy:[0], busy:[0], easy:[0], lazy:[0], crazy:[0], noisy:[0], tasty:[0],
+ about:[1], above:[1], across:[1], afraid:[1], against:[1], alone:[1], along:[1],
+ among:[1], anger:[0], animal:[0], another:[1], answer:[0], anything:[1], appear:[1],
+ around:[1], arrive:[1], article:[0], asleep:[1], autumn:[0], away:[1],
+ because:[1], become:[1], before:[1], begin:[1], behind:[1], believe:[1], below:[1],
+ beside:[1], between:[1], beyond:[1], borrow:[0], bottle:[0], bottom:[0], branch:[0],
+ bright:[0], broken:[0], butter:[0], button:[0], camera:[0], cancel:[0], capital:[0],
+ captain:[0], carbon:[0], careful:[0], carrot:[0], castle:[0], catch:[0], cause:[0],
+ center:[0], centimetre:[0], century:[0], certain:[0], chair:[0], chalk:[0], chance:[0],
+ change:[0], cheap:[0], cheese:[0], chicken:[0], child:[0], china:[0], choice:[0],
+ choose:[0], Christmas:[0], circle:[0], city:[0], class:[0], clean:[0], clear:[0],
+ clever:[0], climb:[0], clock:[0], close:[0], clothes:[0], cloud:[0], coat:[0],
+ coffee:[0], cold:[0], colour:[0], common:[0], company:[0], compare:[1], complete:[1],
+ computer:[1], consider:[1], continue:[1], control:[1], cook:[0], cool:[0], copy:[0],
+ corner:[0], correct:[1], cost:[0], county:[0], course:[0], cousin:[0], cover:[0],
+ credit:[0], crime:[0], cross:[0], crowd:[0], cruel:[0], cry:[0], culture:[0],
+ cupboard:[0], current:[0], dance:[0], danger:[0], dark:[0], data:[0], date:[0],
+ daughter:[0], dead:[0], deal:[0], dear:[0], death:[0], debt:[0], decide:[1],
+ deep:[0], deer:[0], degree:[1], delay:[1], delicious:[1], deliver:[1], depend:[1],
+ depth:[0], describe:[1], desert:[0], design:[1], desire:[1], desk:[0], detail:[0],
+ develop:[1], die:[0], diet:[0], differ:[0], difficult:[0], dig:[0], dinner:[0],
+ direct:[1], dirty:[0], discuss:[1], disease:[1], dismiss:[1], distance:[0], divide:[1],
+ doctor:[0], dollar:[0], door:[0], double:[0], doubt:[0], down:[0], draw:[0],
+ dream:[0], dress:[0], drink:[0], drive:[0], driver:[0], dry:[0], duck:[0], during:[0],
+ each:[0], eager:[0], early:[0], earn:[0], earth:[0], ease:[0], east:[0], easy:[0],
+ edge:[0], edit:[0], education:[2], effect:[1], effort:[0], egg:[0], eight:[0],
+ elder:[0], elect:[1], electric:[1], elephant:[0], else:[0], email:[0], empty:[0],
+ end:[0], enemy:[0], energy:[0], engine:[0], english:[0], enjoy:[1], enough:[1],
+ enter:[0], entire:[1], entrance:[0], entry:[0], equal:[0], error:[0], escape:[1],
+ even:[0], evening:[0], event:[1], every:[0], exact:[1], exam:[1], examine:[1],
+ example:[1], excellent:[0], except:[1], excite:[1], excited:[1], exciting:[1],
+ excuse:[1], exercise:[0], exhibit:[1], exist:[1], exit:[0], expect:[1], explain:[1],
+ express:[1], extra:[0], eye:[0], face:[0], fact:[0], factory:[0], fail:[0],
+ fair:[0], fall:[0], false:[0], family:[0], famous:[0], far:[0], farm:[0], farmer:[0],
+ fast:[0], fat:[0], fault:[0], favour:[0], favourite:[0], fear:[0], feast:[0],
+ feather:[0], feed:[0], feel:[0], festival:[0], few:[0], field:[0], fifteen:[2],
+ fifty:[0], fill:[0], film:[0], final:[0], find:[0], fine:[0], finger:[0],
+ finish:[0], fire:[0], first:[0], fish:[0], five:[0], fix:[0], flag:[0],
+ flat:[0], flight:[0], floor:[0], flower:[0], fly:[0], follow:[0], food:[0],
+ fool:[0], foot:[0], football:[0], for:[0], force:[0], foreign:[0], forest:[0],
+ forget:[1], forgive:[1], fork:[0], form:[0], formal:[0], former:[0], forward:[0],
+ forty:[0], forward:[0], found:[0], four:[0], fourteen:[2], fox:[0], free:[0],
+ fresh:[0], friend:[0], from:[0], front:[0], fruit:[0], fry:[0], full:[0],
+ fun:[0], funny:[0], fur:[0], furniture:[0], further:[0], future:[0], game:[0],
+ garden:[0], gas:[0], gate:[0], gather:[0], gave:[0], gear:[0], general:[0],
+ gentle:[0], gentleman:[0], get:[0], gift:[0], girl:[0], give:[0], glad:[0],
+ glass:[0], glove:[0], go:[0], goal:[0], good:[0], government:[0], grade:[0],
+ grand:[0], grass:[0], gray:[0], great:[0], green:[0], grew:[0], ground:[0],
+ group:[0], grow:[0], guard:[0], guess:[0], guest:[0], guide:[0], guitar:[1],
+ hair:[0], half:[0], hall:[0], hamburger:[0], hand:[0], happen:[0], happy:[0],
+ hard:[0], hat:[0], hate:[0], have:[0], he:[0], head:[0], headache:[0], health:[0],
+ hear:[0], heart:[0], heat:[0], heavy:[0], held:[0], hello:[1], help:[0], hen:[0],
+ her:[0], here:[0], high:[0], hill:[0], him:[0], his:[0], history:[0], hit:[0],
+ hobby:[0], hold:[0], holiday:[0], home:[0], homework:[0], hope:[0], horse:[0],
+ hospital:[0], hot:[0], hotel:[1], hour:[0], house:[0], how:[0], huge:[0], human:[0],
+ hundred:[0], hunger:[0], hungry:[0], hurry:[0], hurt:[0], husband:[0], idea:[1],
+ if:[0], ill:[0], image:[0], imagine:[1], improve:[1], in:[0], inch:[0],
+ include:[1], income:[0], increase:[1], indeed:[1], independent:[2], India:[0],
+ indoor:[0], industry:[0], infect:[1], information:[2], ink:[0], insect:[0],
+ inside:[2], insect:[0], install:[1], instead:[1], instrument:[0], interest:[0],
+ interesting:[0], international:[2], internet:[0], interrupt:[2], into:[0], invite:[1],
+ iron:[0], island:[0], it:[0], its:[0], itself:[2], jacket:[0], January:[0],
+ job:[0], join:[0], joke:[0], journey:[0], joy:[0], judge:[0], juice:[0],
+ July:[1], jump:[0], June:[0], just:[0], keep:[0], key:[0], kid:[0], kill:[0],
+ kilo:[0], kilometre:[0], kind:[0], king:[0], kiss:[0], kitchen:[0], knee:[0],
+ knew:[0], knife:[0], knock:[0], know:[0], knowledge:[0], lady:[0], lake:[0],
+ lamp:[0], land:[0], language:[0], large:[0], last:[0], late:[0], later:[0],
+ laugh:[0], lazy:[0], learn:[0], leave:[0], left:[0], leg:[0], lemon:[0],
+ lesson:[0], let:[0], letter:[0], level:[0], library:[0], lie:[0], life:[0],
+ lift:[0], light:[0], like:[0], line:[0], lion:[0], listen:[0], little:[0],
+ live:[0], long:[0], look:[0], lose:[0], lot:[0], loud:[0], love:[0], low:[0],
+ lucky:[0], lunch:[0], machine:[1], magazine:[2], make:[0], man:[0], many:[0],
+ map:[0], mark:[0], market:[0], marry:[0], match:[0], math:[0], matter:[0],
+ may:[0], maybe:[0], me:[0], meal:[0], mean:[0], measure:[0], meat:[0],
+ medicine:[0], meet:[0], meeting:[0], menu:[0], middle:[0], might:[0], mile:[0],
+ milk:[0], million:[0], mind:[0], mine:[0], minute:[0], miss:[0], mistake:[1],
+ model:[0], moment:[0], money:[0], monkey:[0], month:[0], moon:[0], more:[0],
+ morning:[0], most:[0], mother:[0], mountain:[0], mouse:[0], mouth:[0], move:[0],
+ movie:[0], much:[0], mum:[0], museum:[1], music:[0], must:[0], my:[0],
+ name:[0], narrow:[0], nature:[0], near:[0], neck:[0], need:[0], never:[0],
+ new:[0], news:[0], newspaper:[0], next:[0], nice:[0], night:[0], nine:[0],
+ nineteen:[2], ninety:[0], no:[0], noise:[0], none:[0], noon:[0], nor:[0],
+ north:[0], nose:[0], not:[0], note:[0], notebook:[0], nothing:[0], notice:[0],
+ noun:[0], novel:[0], now:[0], number:[0], nurse:[0], nut:[0], 'oclock':[1],
+ object:[0], occur:[1], ocean:[0], October:[1], of:[0], off:[0], office:[0],
+ officer:[0], often:[0], oil:[0], old:[0], on:[0], once:[0], one:[0], onion:[0],
+ only:[0], open:[0], opera:[0], operation:[2], opinion:[1], orange:[0], other:[0],
+ our:[0], out:[0], outside:[2], oven:[0], over:[0], own:[0], owner:[0], page:[0],
+ pain:[0], paint:[0], pair:[0], pan:[0], paper:[0], parent:[0], park:[0], part:[0],
+ partner:[0], party:[0], pass:[0], past:[0], path:[0], pay:[0], peace:[0],
+ pear:[0], pen:[0], pencil:[0], people:[0], per:[0], period:[0], person:[0],
+ pet:[0], phone:[0], photo:[0], physics:[0], piano:[1], pick:[0], picnic:[0],
+ picture:[0], pig:[0], pink:[0], place:[0], plan:[0], plane:[0], plant:[0],
+ plate:[0], play:[0], player:[0], playground:[0], pleasant:[0], please:[0],
+ plenty:[0], pocket:[0], poem:[0], poet:[0], point:[0], police:[1], polite:[1],
+ poor:[0], popular:[0], position:[1], possible:[0], post:[0], pot:[0], potato:[1],
+ pour:[0], power:[0], practice:[0], praise:[0], prepare:[1], present:[0], pretty:[0],
+ price:[0], pride:[0], primary:[0], print:[0], prison:[0], private:[0], prize:[0],
+ problem:[0], produce:[1], product:[0], programme:[0], progress:[0], promise:[0],
+ pronounce:[1], pronunciation:[2], proper:[0], protect:[1], proud:[0], prove:[1],
+ provide:[1], public:[0], pull:[0], pupil:[0], push:[0], put:[0], puzzle:[0],
+ queen:[0], question:[0], quick:[0], quiet:[0], quite:[0], rabbit:[0], race:[0],
+ radio:[0], rain:[0], rainbow:[0], raise:[0], ran:[0], rang:[0], rapid:[0],
+ rare:[0], rat:[0], rate:[0], rather:[0], reach:[0], read:[0], ready:[0],
+ real:[0], realise:[0], really:[0], red:[0], remember:[1], rent:[0], repair:[1],
+ repeat:[1], reply:[1], report:[1], rest:[0], restaurant:[0], result:[1], return:[1],
+ review:[1], rice:[0], rich:[0], ride:[0], right:[0], ring:[0], rise:[0],
+ risk:[0], river:[0], road:[0], rob:[0], robot:[0], room:[0], round:[0],
+ rule:[0], run:[0], rush:[0], sad:[0], safe:[0], said:[0], salad:[0], sale:[0],
+ salt:[0], same:[0], sand:[0], sandwich:[0], Saturday:[0], save:[0], saw:[0],
+ say:[0], school:[0], science:[0], sea:[0], season:[0], seat:[0], second:[0],
+ see:[0], sell:[0], send:[0], sense:[0], sentence:[0], September:[1], seven:[0],
+ several:[0], shall:[0], shape:[0], share:[0], she:[0], sheep:[0], ship:[0],
+ shirt:[0], shoe:[0], shop:[0], short:[0], should:[0], shoulder:[0], shout:[0],
+ show:[0], sick:[0], side:[0], sign:[0], silk:[0], silly:[0], simple:[0],
+ since:[0], sing:[0], sister:[0], sit:[0], six:[0], size:[0], skate:[0],
+ skirt:[0], sky:[0], sleep:[0], slow:[0], small:[0], smart:[0], smell:[0],
+ smile:[0], snake:[0], snow:[0], so:[0], sock:[0], sofa:[0], some:[0],
+ someone:[0], something:[0], sometimes:[0], son:[0], song:[0], soon:[0], sorry:[0],
+ sort:[0], sound:[0], soup:[0], south:[0], space:[0], speak:[0], special:[0],
+ speech:[0], speed:[0], spell:[0], spend:[0], spoon:[0], sport:[0], spot:[0],
+ spring:[0], stair:[0], stamp:[0], stand:[0], star:[0], start:[0], station:[0],
+ stay:[0], steal:[0], steam:[0], steel:[0], step:[0], stick:[0], still:[0],
+ stomach:[0], stone:[0], stop:[0], store:[0], story:[0], strange:[0], street:[0],
+ strong:[0], student:[0], study:[0], subject:[0], sugar:[0], summer:[0], sun:[0],
+ Sunday:[0], sunny:[0], supermarket:[0], sure:[0], surprise:[1], sweater:[0],
+ sweet:[0], swim:[0], table:[0], tail:[0], take:[0], talk:[0], tall:[0],
+ taste:[0], taxi:[0], tea:[0], teach:[0], teacher:[0], team:[0], tear:[0],
+ teeth:[0], telephone:[0], television:[0], tell:[0], ten:[0], tennis:[0], test:[0],
+ than:[0], thank:[0], that:[0], the:[0], their:[0], them:[0], then:[0], there:[0],
+ these:[0], they:[0], thin:[0], thing:[0], think:[0], third:[0], thirteen:[2],
+ thirty:[0], this:[0], those:[0], thousand:[0], three:[0], through:[0], throw:[0],
+ thumb:[0], thunder:[0], Thursday:[0], ticket:[0], tidy:[0], tiger:[0], time:[0],
+ tiny:[0], tired:[0], to:[0], today:[1], together:[1], toilet:[0], tomato:[1],
+ tomorrow:[1], ton:[0], tongue:[0], tonight:[1], too:[0], tooth:[0], top:[0],
+ touch:[0], town:[0], toy:[0], train:[0], travel:[0], tree:[0], trip:[0],
+ trouble:[0], trousers:[0], true:[0], try:[0], 'T-shirt':[0], tube:[0], Tuesday:[0],
+ turkey:[0], turn:[0], TV:[0], twelve:[0], twenty:[0], twice:[0], two:[0],
+ ugly:[0], umbrella:[1], uncle:[0], under:[0], understand:[2], unit:[0], until:[1],
+ up:[0], upon:[1], us:[0], use:[0], useful:[0], usual:[0], usually:[0],
+ vacation:[1], vegetable:[0], very:[0], video:[0], village:[0], visit:[0], voice:[0],
+ wait:[0], wake:[0], walk:[0], wall:[0], want:[0], warm:[0], wash:[0], watch:[0],
+ water:[0], watermelon:[0], way:[0], we:[0], weak:[0], wear:[0], weather:[0],
+ Wednesday:[0], week:[0], weekend:[2], welcome:[0], well:[0], west:[0], wet:[0],
+ what:[0], wheel:[0], when:[0], where:[0], which:[0], white:[0], who:[0],
+ whose:[0], why:[0], wide:[0], wife:[0], wild:[0], will:[0], win:[0], wind:[0],
+ window:[0], windy:[0], winter:[0], wish:[0], with:[0], without:[1], woman:[0],
+ wonderful:[0], word:[0], work:[0], worker:[0], world:[0], worry:[0], write:[0],
+ wrong:[0], wrote:[0], year:[0], yellow:[0], yes:[0], yesterday:[0], yet:[0],
+ you:[0], young:[0], your:[0], zebra:[0], zero:[0], zoo:[0]
+},
+/* 规则推断：后缀决定重音落点 */
+SUFSTR:{
+  tion:-1, sion:-1, ic:1, ical:1, ity:1, ety:1, ious:1, eous:1, ion:-1,
+  ent:-2, ant:-2, ence:-2, ance:-2, ency:-2, ancy:-2, ment:0, ness:0, ship:0,
+  er:0, or:0, ar:0, ist:0, ism:0, ish:0, ize:-2, ise:-2, ify:-2, fy:-2,
+  ly:0, y:0, ed:0, ing:0, es:0, s:0, able:0, ible:0, ful:0, less:0,
+  ive:-2, ative:-2, itive:-2, al:0, ial:0, ual:0, ous:0, ously:0
+},
+PRESTRONG:['trans','inter','over','under','out','up','down','over','fore','mis','dis'],
+get:function(word,syls){
+  var w=(word||'').toLowerCase().replace(/[^a-z ]/g,'');
+  if(this.D[w] && this.D[w].length===syls.length) return this.D[w].slice();
+  var n=syls.length, a=this.D[w];
+  if(a && a.length && a.length!==n){ /* 音节数不一致，退回规则 */ }
+  var i,best=0,score=-1, s;
+  for(i=0;i<n;i++){
+    s=0; var sy=syls[i].toLowerCase();
+    if(/^(re|pre|pro|con|com|in|im|en|em|ex|dis|un|de|sub|a|be)/.test(sy) && i>0) s-=2;
+    if(/^(tion|sion|ment|ness|ful|less|ly|ty|cy|ous|ive|al|ic|ed|ing|er|or|ar|ist)/.test(sy)) s+=1;
+    if(/[aeiou][bcdfghjklmnpqrstvwxyz]{0,2}$/.test(sy)) s+=1;
+    if(n>=3 && i===n-2) s+=2;
+    if(n<=2 && i===0) s+=2;
+    if(i===0 && n>=3) s+=1;
+    if(s>score){ score=s; best=i; }
+  }
+  var out=new Array(n); for(i=0;i<n;i++) out[i]=(i===best?1:(n>=3?2:0));
+  if(a && a.length){
+    for(i=0;i<Math.min(a.length,n);i++) out[i]=a[i];
+  }
+  return out;
+}
 };
 
 /* ---------- 2. 自然拼读：字母组合 → 音素 ---------- */
@@ -670,37 +1065,79 @@ function render(word){
   if(!box||!word) return;
   var plain=word.replace(/[^A-Za-z ]/g,'').split(/\s+/)[0]||word;
   var syl=syllabify(plain);
+  var stress=(window.STRESS?STRESS.get(plain,syl):null);
+  var _lens=syl.map(function(x){return Math.max(1,x.replace(/[^a-z]/gi,'').length);});
+  var _tot=_lens.reduce(function(a,b){return a+b;},0)||1;
+  var _acc=0;
   var h='<div class="ph-head">'
       + '<button class="ph-btn ph-play" id="phPlay">🔊 整词发音</button>'
       + '<button class="ph-btn" id="phSlow">🐢 慢速</button>'
-      + '<button class="ph-btn" id="phToggle">🔤 拼读拆解</button>'
+      + '<button class="ph-btn" id="phFollow">🗣 跟读</button>'+'<button class="ph-btn" id="phToggle">🔤 拼读拆解</button>'
       + '</div>'
       + '<div class="ph-syl">';
   syl.forEach(function(s,idx){
     var ph=phonicsOf(s);
-    h+='<span class="syl" data-i="'+idx+'" data-t="'+s+'">'
+    var _t0=_acc/_tot*0.9; _acc+=_lens[idx]; var _t1=_acc/_tot*0.9;
+    var lv=(stress&&stress[idx]!==undefined)?stress[idx]:0;
+    h+='<span class="syl'+(lv===1?' stress1':'')+'" data-i="'+idx+'" data-t="'+s+'" data-full="'+plain.toLowerCase().replace(/[^a-z]/g,'')+'" data-a="'+_t0.toFixed(2)+'" data-b="'+_t1.toFixed(2)+'">'
+     + (lv===1?'<em class="mk">重</em>':'')
      + '<b>'+s+'</b><i>'+ph.join(' ')+'</i></span>';
   });
-  h+='</div><div class="ph-tip">点音节单独跟读 · 长按音节听慢速</div>';
+  h+='</div><div class="ph-tip">点音节听词内发音 · 长按超慢速 · 标「重」=重读音节</div>';
   box.innerHTML=h;
   box.style.display='block';
   var pw=document.getElementById('phPlay');
-  if(pw) pw.onclick=function(){ TTS.unlock(); TTS.say(plain,0.85); };
+  function highlight(el){ box.querySelectorAll('.syl').forEach(function(x){x.classList.remove('playing');}); if(el)el.classList.add('playing'); }
+  var _tm2;
+  function speakWhole(rate,cb){ highlight(null);
+    if(window.AUDIO&&AUDIO.isOn()){ AUDIO.unlock(); AUDIO.play(plain,rate,function(){ if(_tm2)clearTimeout(_tm2); cb(); }); _tm2=setTimeout(function(){cb();},(AUDIO.dur(plain)||2)*1000/rate+2500); }
+    else { TTS.unlock(); TTS.say(plain,rate*0.85); setTimeout(cb,Math.max(900,plain.length*130)); } }
+  if(pw) pw.onclick=function(){ speakWhole(1,function(){}); };
   var sl=document.getElementById('phSlow');
-  if(sl) sl.onclick=function(){ TTS.unlock(); TTS.say(plain,0.5); };
+  if(sl) sl.onclick=function(){
+    var els=box.querySelectorAll('.syl'),i=0;
+    highlight(null);
+    if(window.AUDIO&&AUDIO.isOn()){ AUDIO.unlock(); AUDIO.play(plain,0.6,function(){});
+      var iv=setInterval(function(){ if(i<els.length){highlight(els[i]);i++;} else {clearInterval(iv);} },600);
+      setTimeout(function(){clearInterval(iv);highlight(null);},els.length*600+1200);
+    } else { TTS.unlock(); TTS.say(plain,0.5); } };
+  var fb=document.getElementById('phFollow');
+  if(fb) fb.onclick=function(){
+    var els=Array.prototype.slice.call(box.querySelectorAll('.syl'));
+    if(!els.length) return;
+    var i=0,_done=false;
+    function one(el,next){
+      var a=parseFloat(el.dataset.a),b=parseFloat(el.dataset.b);
+      highlight(el);
+      if(window.AUDIO&&AUDIO.isOn()){ AUDIO.playSlice(el.dataset.full,a,b,0.65); setTimeout(next,Math.max(500,(b-a)*1000/0.65+500)); }
+      else { TTS.say(el.dataset.t,0.6); setTimeout(next,850); }
+    }
+    function step(){ if(_done)return; if(i>=els.length){ highlight(null); _done=true;
+      if(window.AUDIO&&AUDIO.isOn()) AUDIO.play(plain,1); else TTS.say(plain,0.85); return; }
+      one(els[i++],step); }
+    speakWhole(0.9,function(){ if(!_done) setTimeout(step,250); });
+  };
   var tg=document.getElementById('phToggle');
   if(tg) tg.onclick=function(){ box.classList.toggle('open'); };
   box.querySelectorAll('.syl').forEach(function(el){
     var txt=el.dataset.t;
-    el.onclick=function(){ TTS.unlock(); TTS.say(txt,0.6); };
+    function sl(a,b,r){ highlight(el);
+      if(window.AUDIO&&AUDIO.isOn()){ AUDIO.unlock(); AUDIO.playSlice(el.dataset.full,a,b,r); }
+      else { TTS.unlock(); TTS.say(txt,r); } }
+    el.onclick=function(){ sl(parseFloat(el.dataset.a),parseFloat(el.dataset.b),0.65); };
     var tm;
-    el.oncontextmenu=function(e){ e.preventDefault(); TTS.unlock(); TTS.say(txt,0.4); };
-    el.ontouchstart=function(){ tm=setTimeout(function(){ TTS.unlock(); TTS.say(txt,0.4); },500); };
+    el.oncontextmenu=function(e){ e.preventDefault(); sl(parseFloat(el.dataset.a),parseFloat(el.dataset.b),0.4); };
+    el.ontouchstart=function(){ tm=setTimeout(function(){ sl(parseFloat(el.dataset.a),parseFloat(el.dataset.b),0.4); },500); };
     ['touchend','touchmove'].forEach(function(ev){ el.addEventListener(ev,function(){ clearTimeout(tm); },{passive:true}); });
   });
 }
-window.PH={TTS:TTS,render:render,syllabify:syllabify,phonicsOf:phonicsOf,init:function(){TTS.init();}};
-document.addEventListener('click',function(){ TTS.unlock(); },{once:true});
+window.PH={TTS:TTS,render:render,syllabify:syllabify,phonicsOf:phonicsOf,init:function(){TTS.init();
+  try{ if(window.AUDIO)AUDIO.init(); var rb=document.getElementById('realBtn');
+  function rp(){ rb.textContent=(window.AUDIO&&AUDIO.isOn())?'🎧 真人':'🎧 机器'; rb.classList.toggle('on',window.AUDIO&&AUDIO.isOn()); } rp();
+  rb.onclick=function(e){ e.stopPropagation(); if(window.AUDIO){AUDIO.setOn(!AUDIO.isOn()); AUDIO.stop();} rp();
+    if(window.AUDIO&&AUDIO.isOn()){AUDIO.unlock();AUDIO.play('hello',1);} else {TTS.unlock();TTS.say('hello',0.85);} }; }catch(e){}
+(function(){var b=document.getElementById('voiceBtn');if(b)b.addEventListener('click',function(){TTS.unlock();var o=['girl','boy','uk','us'];var i=o.indexOf(TTS.mode);TTS.setMode(o[(i+1)%4]);});})();}};
+document.addEventListener('click',function(){ TTS.unlock(); try{if(window.AUDIO)AUDIO.unlock();}catch(e){} },{once:true});
 })();
 
 </script>
@@ -720,7 +1157,7 @@ window.addEventListener('load',function(){
     var sp=document.getElementById('wSpk');
     if(sp) sp.onclick=function(e){ e.stopPropagation();
       var t=(w.textContent||'').trim().replace(/[^A-Za-z ]/g,'');
-      try{PH.TTS.unlock();PH.TTS.say(t,0.85);}catch(e){} };
+      try{ if(window.AUDIO&&AUDIO.isOn()){AUDIO.unlock();AUDIO.play(t,1);} else {PH.TTS.unlock();PH.TTS.say(t,0.85);} }catch(e){} };
   }catch(e){}
 });
 </script>

@@ -227,3 +227,35 @@ th{color:var(--deep);font-weight:700}
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 /* iPad 上 Safari 的 hover 会粘住，禁用点击高亮 */
 @media (hover:none){.actions button:hover{transform:none}}
+
+/* ---- 声音切换按钮 ---- */
+#voiceBtn{
+  margin-left:auto; margin-right:8px;
+  font-size:14px; font-weight:700;
+  padding:7px 13px; border-radius:999px;
+  border:2px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.28);
+  color:#fff; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .12s, background .2s;
+  white-space:nowrap;
+}
+#voiceBtn:active{ transform:scale(.92); background:rgba(255,255,255,.45); }
+header{ display:flex; flex-direction:column; align-items:center; position:relative; }
+#voiceBtn{ position:absolute; right:12px; top:50%; transform:translateY(-50%); }
+#voiceBtn:active{ transform:translateY(-50%) scale(.92); }
+@media(min-width:768px){
+  #voiceBtn{ right:20px; font-size:15px; padding:8px 16px; }
+}
+
+
+/* ===== 真人发音/跟读/重音 ===== */
+#realBtn{font-size:15px}
+#realBtn.on{background:rgba(255,255,255,.25);border-radius:10px}
+.ph-btn,#phFollow,#phToggle{touch-action:manipulation}
+.syl{position:relative;transition:transform .15s,background .15s;border-radius:8px}
+.syl .mk{font-size:10px;background:#e8543f;color:#fff;border-radius:6px;padding:0 4px;margin-right:2px;font-style:normal;vertical-align:super}
+.syl.stress1 b{font-size:1.18em;font-weight:800;color:var(--ink,#243)}
+.syl.stress1 b::after{content:"";position:absolute;left:10%;right:10%;top:-2px;height:3px;border-radius:2px;background:#e8543f}
+.syl.playing{background:#ffd54f;transform:scale(1.12);box-shadow:0 2px 8px rgba(0,0,0,.15)}
