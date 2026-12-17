@@ -880,9 +880,15 @@ header p{display:none}
     var bar=document.getElementById('soundBar');
     var tb=document.getElementById('themeBtn')||document.querySelector('.theme-btn');
     if(!bar||!tb) return false;
-    if(tb.parentNode!==bar) bar.appendChild(tb);
+    var hd=document.querySelector('header'); if(tb.parentNode!==hd){hd.insertBefore(tb,hd.firstChild);} var _BM={position:'absolute',left:(window.innerWidth>=768?'14px':'8px'),right:'auto',top:'50%',bottom:'auto',transform:'translateY(-50%)',margin:'0',float:'none','z-index':'80'};
     var w=(window.innerWidth>=768)?36:((window.innerWidth<=420)?28:30);
     size(tb,w);
+    for(var _k in _BM){tb.style.setProperty(_k,_BM[_k],'important');}
+    var _sv=tb.querySelector('svg'); if(_sv){_sv.style.width=Math.round(w*0.53)+'px';_sv.style.height=Math.round(w*0.53)+'px';}
+    var _nm=document.getElementById('themeName')||tb.querySelector('.theme-name'); if(_nm)_nm.style.display='none';
+    if(bar){var _BS={position:'absolute',right:(window.innerWidth>=768?'14px':'8px'),left:'auto',top:'50%',bottom:'auto',transform:'translateY(-50%)',margin:'0',padding:'0',width:'auto',display:'inline-flex','flex-direction':'row','align-items':'center',gap:(window.innerWidth>=768?'8px':'6px'),'justify-content':'flex-end','flex-wrap':'nowrap',background:'transparent',border:'0','box-shadow':'none','z-index':'70'};
+      for(var _j in _BS){bar.style.setProperty(_j,_BS[_j],'important');}
+      var tt=document.getElementById('topTools'); if(tt){tt.style.cssText='display:inline-flex;flex-direction:row;align-items:center;gap:'+(window.innerWidth>=768?'8px':'6px')+';flex-wrap:nowrap;width:auto;margin:0;padding:0;';}}
     return true;
   }
   var tries=0;
@@ -894,6 +900,27 @@ header p{display:none}
   setInterval(function(){ if(!place()){} },800);
 })();
 </script>
+
+<style id="v18fix">
+#phPlay svg.ic-btn,#phPlay svg{width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important}
+#phSlow svg.ic-btn,#phSlow svg{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important}
+svg.ic-btn{width:16px!important;height:16px!important}
+svg.ic-btn.ic-lg,svg.ic-lg{width:20px!important;height:20px!important}
+.ph-btn svg,.phcard svg{max-width:48px!important;max-height:48px!important}
+button svg,div[class*=card] svg{max-width:64px;max-height:64px}
+#themeName,.theme-name{display:none!important}
+header h1{padding-left:48px!important;padding-right:140px!important;white-space:nowrap!important}
+@media(min-width:768px){header h1{padding-left:60px!important;padding-right:250px!important}
+ #phPlay svg{width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important}
+ #phSlow svg{width:40px!important;height:40px!important;max-width:40px!important;max-height:40px!important}}
+
+.ph-btn svg.ic-btn{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important}
+#phSlow svg.ic-lg{width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important}
+@media(min-width:768px){.ph-btn svg.ic-btn{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important}#phSlow svg.ic-lg{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important}}
+
+header{position:relative!important;min-height:46px}
+@media(min-width:768px){header{min-height:54px}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" id="__sprite" data-v="11"><symbol id="i-dino" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M13.8 4.6c-2.9 0-5 1.9-5.4 4.7-2.3.5-3.9 2.1-3.9 4.2 0 1.1.4 2.2 1.2 3-.4.9-.5 2-.2 2.9.3-.7.7-1.3 1.4-1.7.8.6 1.8 1 2.8 1 1.2 0 2.4-.5 3.2-1.4.5.5 1.1.8 1.9.8 1 0 1.9-.7 2.1-1.8 1.9-.4 3.3-1.9 3.3-3.8 0-1.7-1-3.1-2.5-3.7-.3-2.8-2.3-4.9-4.9-4.9Z"/>
