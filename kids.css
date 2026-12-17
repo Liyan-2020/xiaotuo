@@ -1,74 +1,5 @@
-/* ===== v14 顶栏 + 导航：唯一权威规则，无重复、无嵌套media ===== */
-header{position:relative;text-align:center;padding:14px 0 12px;margin:0}
-header h1{margin:0 auto;padding:0 230px;font-size:26px;font-weight:800;
-  letter-spacing:1px;white-space:nowrap;color:var(--deep,#17494F);
-  display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
-header h1 .logo{width:30px;height:30px;flex:0 0 auto;display:inline-flex;
-  animation:bounce 2.6s ease-in-out infinite}
-header h1 .logo svg{width:100%;height:100%;display:block}
-header h1 .btxt{display:inline-block;white-space:nowrap}
-/* 声音条：独立一行，绝对定位到header右下，不参与文档流、不挤压标题 */
-#soundBar{position:absolute;right:52px;top:50%;transform:translateY(-50%);
-  z-index:60;display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
-#topTools{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
-#topTools>button,#soundBar>button{display:inline-flex;align-items:center;justify-content:center;
-  gap:5px;flex:0 0 auto;box-sizing:border-box;height:32px;padding:0 11px;
-  font-size:13px;font-weight:700;line-height:1;border-radius:16px;white-space:nowrap;
-  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);
-  color:var(--deep,#0f4c5c);cursor:pointer;-webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;transition:transform .12s}
-#topTools>button:active,#soundBar>button:active{transform:scale(.93)}
-#topTools>button .t,#soundBar>button .t{display:inline;font-size:13px;line-height:1}
-#topTools>button svg.ic,#soundBar>button svg.ic{width:16px;height:16px;flex:0 0 auto;display:block;margin:0}
-#themeBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);
-  width:34px;height:34px;padding:0!important;border-radius:50%;box-sizing:border-box;
-  display:inline-flex;align-items:center;justify-content:center;z-index:61;
-  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);cursor:pointer}
-#themeBtn svg.ic{width:17px;height:17px;display:block;margin:0}
-/* 导航卡片：限高，别在iPad上顶满屏 */
-.tabs{display:flex;flex-direction:row;gap:10px;width:100%;box-sizing:border-box;
-  margin:0 0 12px;flex-wrap:nowrap}
-.tabs .tab{flex:1 1 0;min-width:0;height:112px;padding:8px 6px;box-sizing:border-box;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  font-size:13px;font-weight:700;border-radius:14px;cursor:pointer;
-  background:rgba(255,255,255,.9);border:1.5px solid var(--line,#CFE9E3);color:var(--deep,#17494F)}
-.tabs .tab svg.ic{width:34px;height:34px;flex:0 0 auto;display:block;margin:0}
-.tabs .tab span{display:block;white-space:nowrap;font-size:13px;line-height:1}
-@media(max-width:380px){
-  header h1{padding:0 118px;font-size:22px}
-  header h1 .logo{width:26px;height:26px}
-  #soundBar{right:44px;gap:6px}
-  #topTools>button .t,#soundBar>button .t{display:none}
-  #topTools>button,#soundBar>button{padding:0 8px}
-  .tabs .tab{height:96px}.tabs .tab svg.ic{width:28px;height:28px}
-}
-@media(min-width:768px){
-  header{padding:18px 0 14px}
-  header h1{font-size:30px;padding:0 280px;gap:10px}
-  header h1 .logo{width:36px;height:36px}
-  #soundBar{right:64px;gap:10px}
-  #topTools>button,#soundBar>button{height:36px;padding:0 14px;font-size:14px;border-radius:18px}
-  #topTools>button .t,#soundBar>button .t{font-size:14px}
-  #topTools>button svg.ic,#soundBar>button svg.ic{width:18px;height:18px}
-  #themeBtn{width:38px;height:38px;right:14px}
-  #themeBtn svg.ic{width:19px;height:19px}
-  .tabs{gap:14px;margin-bottom:14px}
-  .tabs .tab{height:120px;font-size:15px;border-radius:16px}
-  .tabs .tab svg.ic{width:40px;height:40px}
-  .tabs .tab span{font-size:15px}
-}
-@media(min-width:1024px){
-  .tabs .tab{height:104px}
-  .tabs .tab svg.ic{width:36px;height:36px}
-}
-/* iPad横屏分栏时导航收窄 */
-@media(min-width:1024px) and (orientation:landscape){
-  .tabs .tab{height:92px}.tabs .tab svg.ic{width:32px;height:32px}
-}
-
 /* ===== 小托词汇 · 儿童风格 / iPad 优化 ===== */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-
 :root{
   --blue:#2E86DE;--deep:#1B4F72;--sky:#56CCF2;
   --bg:#FFF6E5;--card:#ffffff;
@@ -76,9 +7,7 @@ header h1 .btxt{display:inline-block;white-space:nowrap}
   --line:#FFE2C2;--ink:#2D3E50;--gray:#8A9BB0;
   --r:22px;--sh:0 6px 0 rgba(0,0,0,.06),0 10px 24px rgba(43,78,110,.10);
 }
-
 html,body{height:100%}
-
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg);color:var(--ink);
@@ -88,37 +17,29 @@ body{
                    radial-gradient(circle at 50% 92%,rgba(242,201,76,.14),transparent 30%);
   background-attachment:fixed;
 }
-
 .wrap{max-width:760px;margin:0 auto;padding:12px 14px}
 
 /* ---- 顶部 ---- */
 header{text-align:center;margin:8px 0 12px}
-
 header h1{
   font-size:22px;color:var(--deep);letter-spacing:.5px;
   display:inline-flex;align-items:center;gap:8px;
-max-width:calc(100% - 155px);}
-
+}
 header h1 .logo{
   font-size:26px;display:inline-block;
   animation:bounce 2.6s ease-in-out infinite;
 }
-
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-
 header p{font-size:12px;color:var(--gray);margin-top:5px}
 
 /* ---- 导航：手机底部 / iPad顶部 ---- */
 .tabs{display:none;gap:8px;justify-content:center;margin-bottom:12px}
-
 .tabs .tab{
   font-size:15px;font-weight:600;padding:9px 20px;border-radius:16px;
   border:2px solid var(--line);background:#fff;color:var(--gray);cursor:pointer;
   transition:transform .12s;
 }
-
 .tabs .tab.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 0 #1B4F72}
-
 .tabs .tab:active{transform:scale(.95)}
 
 .bottomnav{
@@ -127,67 +48,46 @@ header p{font-size:12px;color:var(--gray);margin-top:5px}
   box-shadow:0 -3px 14px rgba(43,78,110,.08);
   padding-bottom:env(safe-area-inset-bottom);
 }
-
 .bottomnav .nv{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   color:var(--gray);font-size:12px;cursor:pointer;user-select:none;font-weight:600;
 }
-
 .bottomnav .nv .ic{font-size:23px;line-height:1}
-
 .bottomnav .nv.active{color:var(--blue);transform:scale(1.06)}
-
-.view{display:none}
-.view.active{display:block}
+.view{display:none}.view.active{display:block}
 
 /* ---- 卡片通用 ---- */
 .card{
   background:var(--card);border-radius:var(--r);padding:14px;
   box-shadow:var(--sh);margin-bottom:12px;border:2px solid #fff;
 }
-
 .card h3{font-size:15px;color:var(--deep);margin-bottom:10px;font-weight:700}
 
 /* ---- 概览数字 ---- */
 .dash{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
-
 .stat{
   background:#fff;border-radius:var(--r);padding:14px 8px;text-align:center;
   box-shadow:var(--sh);border:2px solid #fff;
 }
-
 .stat b{font-size:28px;color:var(--blue);display:block;font-weight:800;line-height:1.2}
-
 .stat span{font-size:12px;color:var(--gray);font-weight:600}
-
 .stat:nth-child(1) b{color:var(--blue)}
-
 .stat:nth-child(3) b{color:var(--warn)}
-
 .stat:nth-child(4) b{color:var(--ok)}
-
 .bar{height:12px;border-radius:8px;background:#F0F4F8;overflow:hidden;margin:5px 0 10px}
-
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:8px;transition:width .5s}
-
 .stageRow{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
-
 .stageRow .nm{width:88px;flex:none;font-weight:600}
-
 .stageRow .bar{flex:1;margin:0}
-
 .stageRow .nu{width:74px;text-align:right;color:var(--gray);flex:none;font-size:12px}
 
 /* ---- 训练工具条 ---- */
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:10px}
-
 .toolbar select,.toolbar input{
   font-size:14px;padding:8px 12px;border-radius:14px;
   border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:600;
 }
-
 .sessinfo{text-align:center;font-size:13px;color:#5A6B80;margin-bottom:10px;line-height:1.8;font-weight:600}
-
 .sessinfo b{color:var(--blue);font-size:16px}
 
 /* ---- 单词卡 ---- */
@@ -197,144 +97,91 @@ header p{font-size:12px;color:var(--gray);margin-top:5px}
   padding:26px 20px;cursor:pointer;position:relative;user-select:none;
   touch-action:pan-y;border:3px solid #fff;
 }
-
 .qcard .tag{
   position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;
   padding:4px 10px;border-radius:12px;background:#E8F6FF;color:var(--blue);
 }
-
 .qcard .lv{position:absolute;top:14px;right:14px;font-size:11px;color:var(--gray);font-weight:700}
-
 .qcard .wk{position:absolute;bottom:12px;right:14px;font-size:11px;color:#B4C2D4;font-weight:600}
-
 .word{font-size:42px;font-weight:800;text-align:center;word-break:break-word;color:var(--deep);letter-spacing:.5px}
-
 .phon{font-size:17px;color:var(--blue);margin-top:8px;min-height:20px;text-align:center;font-weight:600}
-
 .mean{font-size:20px;margin-top:14px;text-align:center;line-height:1.7;display:none;color:#334;font-weight:600;max-width:95%}
-
 .srcm{font-size:12px;color:#A0B0C4;margin-top:10px;display:none;text-align:center;font-weight:600}
-
 .qcard.show .mean,.qcard.show .srcm{display:block}
-
 .qcard.flipanim{animation:pop .28s ease}
-
 @keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
-
 .hint{font-size:12px;color:#B4C2D4;margin-top:22px;text-align:center;font-weight:600}
-
 .qcard.show .hint{display:none}
 
 /* ---- 评分按钮（大号，小朋友好点） ---- */
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-
 .actions button{
   font-size:17px;padding:16px 8px;border-radius:18px;border:none;cursor:pointer;
   font-weight:800;transition:transform .1s;box-shadow:0 4px 0 rgba(0,0,0,.10);
 }
-
 .actions button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.10)}
-
 .actions .flip{grid-column:1/3;background:#E8F6FF;color:var(--blue);padding:12px;font-size:15px}
-
 .again{background:#FFE0E0;color:var(--no)}
-
 .hard{background:#FFEEDA;color:var(--warn)}
-
 .good{background:#DDF0FF;color:var(--blue)}
-
 .easy{background:#D6F5E3;color:var(--ok)}
-
 .done{text-align:center;padding:32px}
-
 .done h2{color:var(--ok);font-size:23px;margin-bottom:10px;font-weight:800}
-
 .swipeTip{text-align:center;font-size:11px;color:#B4C2D4;margin-top:8px;font-weight:600}
 
 /* ---- 发音 / 拼读 ---- */
 .ph-box{display:none;margin-top:12px;width:100%;max-width:94%;text-align:center}
-
 .ph-box.open .ph-syl{display:flex}
-
 .ph-head{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
-
 .ph-btn{
   font-size:13px;font-weight:700;padding:8px 14px;border-radius:14px;
   border:2px solid var(--line);background:#fff;color:var(--blue);cursor:pointer;
 }
-
 .ph-btn.ph-play{background:var(--blue);color:#fff;border-color:var(--blue)}
-
 .ph-syl{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-
 .ph-syl .syl{
   display:inline-flex;flex-direction:column;align-items:center;
   padding:7px 11px;border-radius:14px;background:#F3F9FF;
   border:2px solid #D9ECFF;cursor:pointer;min-width:42px;transition:transform .1s;
 }
-
 .ph-syl .syl:active{transform:scale(.92);background:#DCEEFF}
-
 .ph-syl .syl b{font-size:16px;color:var(--blue);line-height:1.2;font-weight:800}
-
 .ph-syl .syl i{font-size:10px;color:#7A8EA3;font-style:normal;line-height:1.3;margin-top:3px;word-break:break-all;max-width:64px}
-
 .ph-tip{font-size:11px;color:#B4C2D4;margin-top:7px;font-weight:600}
-
 .spk{display:inline-block;cursor:pointer;margin-left:6px;font-size:16px;opacity:.7}
-
 .spk:active{opacity:1;transform:scale(1.2)}
 
 /* ---- 词库列表 ---- */
 .listbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;justify-content:center}
-
 .listbar select,.listbar input{
   font-size:14px;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:600;
 }
-
 .wlist{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
-
 .witem{display:flex;align-items:center;gap:9px;padding:11px;border-bottom:2px solid #F5F8FB;font-size:14px}
-
 .witem .w{font-weight:700;width:120px;flex:none;word-break:break-word;color:var(--deep)}
-
 .witem .m{color:#5A6B80;flex:1;font-size:13px}
-
 .witem .badge{font-size:10px;padding:3px 8px;border-radius:9px;flex:none;font-weight:700}
-
 .b-new{background:#DDF0FF;color:var(--blue)}
-
 .b-learn{background:#FFEEDA;color:var(--warn)}
-
 .b-done{background:#D6F5E3;color:var(--ok)}
-
 .witem .del{color:var(--no);cursor:pointer;flex:none;font-size:18px;padding:0 4px}
 
 /* ---- 备份卡片 ---- */
 .backup .bkbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-
 .backup button{
   font-size:14px;font-weight:700;padding:10px 16px;border-radius:14px;border:none;cursor:pointer;
   background:#E8F6FF;color:var(--blue);box-shadow:0 3px 0 rgba(0,0,0,.08);
 }
-
 .backup button:active{transform:translateY(2px);box-shadow:none}
-
 .backup textarea{
   width:100%;height:74px;font-size:11px;border-radius:12px;border:2px solid var(--line);
   padding:8px;font-family:monospace;resize:vertical;
 }
-
 .mini{font-size:12px;color:var(--gray);text-align:center;margin-top:10px;line-height:1.8;font-weight:600}
-
 .reset{font-size:12px;color:var(--no);cursor:pointer;text-decoration:underline;font-weight:700}
-
 .kbd{display:none}
-
 table{width:100%;border-collapse:collapse;font-size:13px}
-
 th,td{padding:7px 4px;border-bottom:1px solid #F0F4F8;text-align:center}
-
 th{color:var(--deep);font-weight:700}
 
 /* ================= iPad / 平板 横竖屏 ================= */
@@ -362,7 +209,6 @@ th{color:var(--deep);font-weight:700}
   .witem .w{width:150px;font-size:16px}
   .backup textarea{height:90px;font-size:12px}
 }
-
 /* iPad 横屏：卡片+说明左右分栏，利用宽屏 */
 @media (min-width:900px) and (orientation:landscape){
   .wrap{max-width:1080px}
@@ -370,113 +216,57 @@ th{color:var(--deep);font-weight:700}
   .qcard{min-height:460px}
   .word{font-size:64px}
 }
-
 /* 大屏 iPad Pro */
 @media (min-width:1024px){
   .wrap{max-width:1120px}
   .word{font-size:68px}
   .qcard{min-height:480px}
 }
-
 /* ---- 辅助 ---- */
 .trainLayout{display:block}
-
 .srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-
 /* iPad 上 Safari 的 hover 会粘住，禁用点击高亮 */
 @media (hover:none){.actions button:hover{transform:none}}
 
-#realBtn.on{ background:rgba(255,255,255,.92); border-color:var(--teal,#3FB8AC); }
-
-@media(max-width:380px){ }
-
+/* ---- 声音切换按钮 ---- */
+#voiceBtn{
+  margin-left:auto; margin-right:8px;
+  font-size:14px; font-weight:700;
+  padding:7px 13px; border-radius:999px;
+  border:2px solid rgba(255,255,255,.6);
+  background:rgba(255,255,255,.28);
+  color:#fff; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .12s, background .2s;
+  white-space:nowrap;
+}
+#voiceBtn:active{ transform:scale(.92); background:rgba(255,255,255,.45); }
+header{ display:flex; flex-direction:column; align-items:center; position:relative; }
+#voiceBtn{ position:absolute; right:12px; top:50%; transform:translateY(-50%); }
+#voiceBtn:active{ transform:translateY(-50%) scale(.92); }
 @media(min-width:768px){
+  #voiceBtn{ right:20px; font-size:15px; padding:8px 16px; }
 }
 
-/* ---- 单词旁发音按钮（独立类，勿与隐藏文字的 .spk 混用） ---- */
-.word-spk{
-  display:inline-flex !important; align-items:center; justify-content:center;
-  width:32px; height:32px; margin-right:8px; vertical-align:middle; flex:0 0 auto;
-  border-radius:50%; background:#fff; color:var(--teal,#3FB8AC);
-  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
-  box-shadow:0 2px 6px rgba(20,80,80,.16);
-  transition:transform .12s, background .12s;
-}
 
-.word-spk svg.ic{ width:19px; height:19px; margin:0; display:block; }
+/* ===== 真人发音/跟读/重音 ===== */
+#realBtn{font-size:15px}
+#realBtn.on{background:rgba(255,255,255,.25);border-radius:10px}
+.ph-btn,#phFollow,#phToggle{touch-action:manipulation}
+.syl{position:relative;transition:transform .15s,background .15s;border-radius:8px}
+.syl .mk{font-size:10px;background:#e8543f;color:#fff;border-radius:6px;padding:0 4px;margin-right:2px;font-style:normal;vertical-align:super}
+.syl.stress1 b{font-size:1.18em;font-weight:800;color:var(--ink,#243)}
+.syl.stress1 b::after{content:"";position:absolute;left:10%;right:10%;top:-2px;height:3px;border-radius:2px;background:#e8543f}
+.syl.playing{background:#ffd54f;transform:scale(1.12);box-shadow:0 2px 8px rgba(0,0,0,.15)}
 
-.word-spk:active{ transform:scale(.86); background:#E6F7F4; }
-
-@media(min-width:768px){ .word-spk{ width:38px; height:38px; } .word-spk svg.ic{ width:23px; height:23px; } }
-
-/* ==== v10 图标修正：线性描边，禁止被填成黑块 ==== */
-svg.icon,[class*="-icon"] svg,use{ }
-
-svg.icon{
-  width:1em;height:1em;display:inline-block;vertical-align:-.12em;
-  fill:none;stroke:currentColor;stroke-width:1.9;
-  stroke-linecap:round;stroke-linejoin:round;flex:none;
-}
-
-svg.icon *{stroke:currentColor;}
-
-svg.icon [fill="currentColor"],svg.icon circle[fill="currentColor"]{fill:currentColor;stroke:none;}
-
-/* 任何容器都不得把图标填成实心 */
-.btn svg.icon,.tab svg.icon,.spk-btn svg.icon,.fab svg.icon,.seg svg.icon{fill:none;stroke:currentColor;}
-
-@media(min-width:768px){
-}
-
-@media(max-width:380px){ }
-
-/* 标题让位 */
-.app-title{max-width:calc(100% - 170px)!important;}
-
-@media(min-width:768px){.app-title{max-width:calc(100% - 260px)!important;}}
-
-/* 单词行：词 + 右侧喇叭 */
-.word{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
-
-/* ==== v11 icon fix ==== */
-
-/* ==== v11 图标：描边式，类名 ic / icon 双覆盖 ==== */
-svg.ic,svg.icon{fill:none;stroke:currentColor;stroke-width:1.9;
-  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
-
-svg.ic [fill="currentColor"],svg.icon [fill="currentColor"]{fill:currentColor;stroke:none;}
-
-/* 兜底：任何 svg 都不允许被容器规则填成实心黑块 */
-button svg,button svg path,.btn svg,.tab svg,.nv svg,.spk-btn svg,.fab svg,.seg svg{fill:none;}
-
-button svg [fill="currentColor"]{fill:currentColor;stroke:none;}
-
-/* 标题区 */
-.hero-title .ic,.brand .ic{width:1em;height:1em;vertical-align:-.08em;}
-
-/* 单词卡喇叭 */
-.word-spk{display:inline-flex;align-items:center;justify-content:center;
-  width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);
-  border:1.5px solid #CFE9E3;color:#0f7c74;cursor:pointer;padding:0;
-  box-shadow:0 2px 6px rgba(15,76,92,.10);-webkit-tap-highlight-color:transparent;}
-
-.word-spk:active{transform:scale(.9);}
-
-.word-spk svg.ic{width:19px;height:19px;}
-
-@media(min-width:768px){.word-spk{width:38px;height:38px;}.word-spk svg.ic{width:23px;height:23px;}}
-
-/* 评级按钮图标 */
-.actions .ic-btn{width:22px;height:22px;display:block;margin:0 auto 4px;}
-
-@media(min-width:768px){.actions .ic-btn{width:26px;height:26px;}}
-
-.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;}
-
-@media(min-width:768px){
-}
-
-/* 标题不被顶栏压住、不竖排 */
-.hero-title,.brand{white-space:nowrap;padding-right:150px;}
-
-@media(min-width:768px){.hero-title,.brand{padding-right:250px;}}
+/* ===== SVG 图标（替代 emoji，随主题 currentColor 变色） ===== */
+svg.ic{width:1em;height:1em;display:inline-block;vertical-align:-0.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;pointer-events:none}
+h1 .logo svg.ic{width:1.05em;height:1.05em;vertical-align:-0.1em;stroke-width:1.9}
+svg.ic.ic-btn{width:1.25em;height:1.25em;vertical-align:-0.2em;margin-right:.28em;stroke-width:2.1}
+.spk svg.ic{width:1.15em;height:1.15em;vertical-align:-0.15em}
+.nv .ic svg.ic,.tab svg.ic{width:1.3em;height:1.3em;vertical-align:-0.22em}
+.ph-btn svg.ic{margin-right:.3em}
+#realBtn svg.ic,#voiceBtn svg.ic{margin-right:.25em}
+/* 首字图标按钮：去掉多余间距时仍保持居中 */
+button svg.ic{vertical-align:-0.2em}
