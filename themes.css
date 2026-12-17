@@ -1,0 +1,99 @@
+/* ===== 小托词汇 · 4套主题（由 themes.js 给 <html> 加 data-theme 生效） ===== */
+/* 只覆盖颜色变量，布局完全共用，切换不会跳版 */
+
+/* ---- 1. 海洋探险：安静专注，长时间看不累 ---- */
+html[data-theme="ocean"]{
+  --blue:#0E7C86;--deep:#0E4D6B;--sky:#22D3EE;
+  --bg:#EAF6FA;--card:#ffffff;
+  --ok:#059669;--no:#E11D48;--warn:#F4A261;--star:#FBBF24;--pink:#3BA99C;--purple:#6366F1;
+  --line:#D7ECF5;--ink:#334E68;--gray:#7C93A8;
+  --sh:0 6px 0 rgba(14,77,107,.07),0 10px 24px rgba(14,77,107,.10);
+}
+html[data-theme="ocean"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.16),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(5,150,105,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(244,162,97,.13),transparent 30%);
+}
+
+/* ---- 2. 太空星际：深蓝紫，像夜空里的学习舱 ---- */
+html[data-theme="space"]{
+  --blue:#7C3AED;--deep:#3B2E7E;--sky:#A78BFA;
+  --bg:#EEEAF7;--card:#ffffff;
+  --ok:#10B981;--no:#EF4444;--warn:#FBBF24;--star:#FDE047;--pink:#C084FC;--purple:#6D28D9;
+  --line:#E0D8F5;--ink:#2E2662;--gray:#8174A8;
+  --sh:0 6px 0 rgba(59,46,126,.07),0 10px 24px rgba(59,46,126,.12);
+}
+html[data-theme="space"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(167,139,250,.18),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(251,191,36,.12),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(109,40,217,.10),transparent 30%);
+}
+html[data-theme="space"] header h1 .logo{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
+/* ---- 3. 森林动物：绘本感，低龄最亲切 ---- */
+html[data-theme="forest"]{
+  --blue:#3E8E5A;--deep:#1F6B3B;--sky:#84CC16;
+  --bg:#F2F7E9;--card:#ffffff;
+  --ok:#4D9A3F;--no:#E0533D;--warn:#F59E0B;--star:#FACC15;--pink:#F472B6;--purple:#7C9E3E;
+  --line:#DBEBC9;--ink:#2F4F36;--gray:#7B917F;
+  --sh:0 6px 0 rgba(31,107,59,.07),0 10px 24px rgba(31,107,59,.10);
+}
+html[data-theme="forest"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(132,204,22,.14),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(244,114,182,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(245,158,11,.12),transparent 30%);
+}
+
+/* ---- 4. 糖果甜梦：粉紫柔和 ---- */
+html[data-theme="candy"]{
+  --blue:#DB2777;--deep:#9D3F72;--sky:#F9A8D4;
+  --bg:#FDF2F6;--card:#ffffff;
+  --ok:#3BB273;--no:#F43F5E;--warn:#FB923C;--star:#FBBF24;--pink:#EC4899;--purple:#A855F7;
+  --line:#FADDE8;--ink:#5B2A49;--gray:#A98397;
+  --sh:0 6px 0 rgba(157,63,114,.07),0 10px 24px rgba(157,63,114,.10);
+}
+html[data-theme="candy"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(249,168,212,.20),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(168,85,247,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(251,191,36,.13),transparent 30%);
+}
+
+/* ---- 主题切换按钮 ---- */
+.theme-btn{
+  position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;
+  width:42px;height:42px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);color:var(--deep);font-size:20px;line-height:1;
+  cursor:pointer;box-shadow:var(--sh);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s;
+}
+.theme-btn:active{transform:scale(.9)}
+/* 主题名小标签（iPad 横屏显示在按钮左侧） */
+.theme-name{
+  position:fixed;top:calc(14px + env(safe-area-inset-top));right:62px;z-index:59;
+  font-size:11px;color:var(--gray);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:3px 8px;pointer-events:none;
+  opacity:0;transition:opacity .2s;white-space:nowrap;
+}
+.theme-name.show{opacity:1}
+/* 选择面板 */
+.theme-panel{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));right:12px;z-index:61;
+  background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.14);
+  display:none;min-width:132px;
+}
+.theme-panel.open{display:block}
+.theme-panel .tp-title{font-size:11px;color:var(--gray);padding:2px 6px 6px}
+.theme-panel .tp-item{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 10px;border-radius:11px;border:none;background:transparent;
+  font-size:14px;color:var(--ink);cursor:pointer;text-align:left;
+  font-family:inherit;
+}
+.theme-panel .tp-item:active{background:var(--line)}
+.theme-panel .tp-item.on{background:var(--line);font-weight:600;color:var(--deep)}
+.theme-panel .tp-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.08)}
+/* 有主题按钮时，标题留出让位，避免文字被按钮压住 */
+header{padding-right:56px}

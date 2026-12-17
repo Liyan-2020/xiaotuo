@@ -1,0 +1,229 @@
+/* ===== 小托词汇 · 儿童风格 / iPad 优化 ===== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --blue:#2E86DE;--deep:#1B4F72;--sky:#56CCF2;
+  --bg:#FFF6E5;--card:#ffffff;
+  --ok:#27AE60;--no:#EB5757;--warn:#F2994A;--star:#F2C94C;--pink:#FF6B9D;--purple:#9B51E0;
+  --line:#FFE2C2;--ink:#2D3E50;--gray:#8A9BB0;
+  --r:22px;--sh:0 6px 0 rgba(0,0,0,.06),0 10px 24px rgba(43,78,110,.10);
+}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);
+  padding:0 0 72px;font-size:16px;-webkit-text-size-adjust:100%;
+  background-image:radial-gradient(circle at 12% 8%,rgba(86,204,242,.16),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(255,107,157,.12),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(242,201,76,.14),transparent 30%);
+  background-attachment:fixed;
+}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px}
+
+/* ---- 顶部 ---- */
+header{text-align:center;margin:8px 0 12px}
+header h1{
+  font-size:22px;color:var(--deep);letter-spacing:.5px;
+  display:inline-flex;align-items:center;gap:8px;
+}
+header h1 .logo{
+  font-size:26px;display:inline-block;
+  animation:bounce 2.6s ease-in-out infinite;
+}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+header p{font-size:12px;color:var(--gray);margin-top:5px}
+
+/* ---- 导航：手机底部 / iPad顶部 ---- */
+.tabs{display:none;gap:8px;justify-content:center;margin-bottom:12px}
+.tabs .tab{
+  font-size:15px;font-weight:600;padding:9px 20px;border-radius:16px;
+  border:2px solid var(--line);background:#fff;color:var(--gray);cursor:pointer;
+  transition:transform .12s;
+}
+.tabs .tab.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 0 #1B4F72}
+.tabs .tab:active{transform:scale(.95)}
+
+.bottomnav{
+  position:fixed;left:0;right:0;bottom:0;height:62px;background:#fff;
+  border-top:2px solid var(--line);display:flex;z-index:50;
+  box-shadow:0 -3px 14px rgba(43,78,110,.08);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.bottomnav .nv{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--gray);font-size:12px;cursor:pointer;user-select:none;font-weight:600;
+}
+.bottomnav .nv .ic{font-size:23px;line-height:1}
+.bottomnav .nv.active{color:var(--blue);transform:scale(1.06)}
+.view{display:none}.view.active{display:block}
+
+/* ---- 卡片通用 ---- */
+.card{
+  background:var(--card);border-radius:var(--r);padding:14px;
+  box-shadow:var(--sh);margin-bottom:12px;border:2px solid #fff;
+}
+.card h3{font-size:15px;color:var(--deep);margin-bottom:10px;font-weight:700}
+
+/* ---- 概览数字 ---- */
+.dash{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.stat{
+  background:#fff;border-radius:var(--r);padding:14px 8px;text-align:center;
+  box-shadow:var(--sh);border:2px solid #fff;
+}
+.stat b{font-size:28px;color:var(--blue);display:block;font-weight:800;line-height:1.2}
+.stat span{font-size:12px;color:var(--gray);font-weight:600}
+.stat:nth-child(1) b{color:var(--blue)}
+.stat:nth-child(3) b{color:var(--warn)}
+.stat:nth-child(4) b{color:var(--ok)}
+.bar{height:12px;border-radius:8px;background:#F0F4F8;overflow:hidden;margin:5px 0 10px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--blue));border-radius:8px;transition:width .5s}
+.stageRow{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+.stageRow .nm{width:88px;flex:none;font-weight:600}
+.stageRow .bar{flex:1;margin:0}
+.stageRow .nu{width:74px;text-align:right;color:var(--gray);flex:none;font-size:12px}
+
+/* ---- 训练工具条 ---- */
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:10px}
+.toolbar select,.toolbar input{
+  font-size:14px;padding:8px 12px;border-radius:14px;
+  border:2px solid var(--line);background:#fff;color:var(--ink);font-weight:600;
+}
+.sessinfo{text-align:center;font-size:13px;color:#5A6B80;margin-bottom:10px;line-height:1.8;font-weight:600}
+.sessinfo b{color:var(--blue);font-size:16px}
+
+/* ---- 单词卡 ---- */
+.qcard{
+  background:#fff;border-radius:26px;box-shadow:0 8px 0 #E8EEF5,0 14px 30px rgba(43,78,110,.12);
+  min-height:300px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:26px 20px;cursor:pointer;position:relative;user-select:none;
+  touch-action:pan-y;border:3px solid #fff;
+}
+.qcard .tag{
+  position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:12px;background:#E8F6FF;color:var(--blue);
+}
+.qcard .lv{position:absolute;top:14px;right:14px;font-size:11px;color:var(--gray);font-weight:700}
+.qcard .wk{position:absolute;bottom:12px;right:14px;font-size:11px;color:#B4C2D4;font-weight:600}
+.word{font-size:42px;font-weight:800;text-align:center;word-break:break-word;color:var(--deep);letter-spacing:.5px}
+.phon{font-size:17px;color:var(--blue);margin-top:8px;min-height:20px;text-align:center;font-weight:600}
+.mean{font-size:20px;margin-top:14px;text-align:center;line-height:1.7;display:none;color:#334;font-weight:600;max-width:95%}
+.srcm{font-size:12px;color:#A0B0C4;margin-top:10px;display:none;text-align:center;font-weight:600}
+.qcard.show .mean,.qcard.show .srcm{display:block}
+.qcard.flipanim{animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.hint{font-size:12px;color:#B4C2D4;margin-top:22px;text-align:center;font-weight:600}
+.qcard.show .hint{display:none}
+
+/* ---- 评分按钮（大号，小朋友好点） ---- */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.actions button{
+  font-size:17px;padding:16px 8px;border-radius:18px;border:none;cursor:pointer;
+  font-weight:800;transition:transform .1s;box-shadow:0 4px 0 rgba(0,0,0,.10);
+}
+.actions button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.10)}
+.actions .flip{grid-column:1/3;background:#E8F6FF;color:var(--blue);padding:12px;font-size:15px}
+.again{background:#FFE0E0;color:var(--no)}
+.hard{background:#FFEEDA;color:var(--warn)}
+.good{background:#DDF0FF;color:var(--blue)}
+.easy{background:#D6F5E3;color:var(--ok)}
+.done{text-align:center;padding:32px}
+.done h2{color:var(--ok);font-size:23px;margin-bottom:10px;font-weight:800}
+.swipeTip{text-align:center;font-size:11px;color:#B4C2D4;margin-top:8px;font-weight:600}
+
+/* ---- 发音 / 拼读 ---- */
+.ph-box{display:none;margin-top:12px;width:100%;max-width:94%;text-align:center}
+.ph-box.open .ph-syl{display:flex}
+.ph-head{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.ph-btn{
+  font-size:13px;font-weight:700;padding:8px 14px;border-radius:14px;
+  border:2px solid var(--line);background:#fff;color:var(--blue);cursor:pointer;
+}
+.ph-btn.ph-play{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ph-syl{display:none;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.ph-syl .syl{
+  display:inline-flex;flex-direction:column;align-items:center;
+  padding:7px 11px;border-radius:14px;background:#F3F9FF;
+  border:2px solid #D9ECFF;cursor:pointer;min-width:42px;transition:transform .1s;
+}
+.ph-syl .syl:active{transform:scale(.92);background:#DCEEFF}
+.ph-syl .syl b{font-size:16px;color:var(--blue);line-height:1.2;font-weight:800}
+.ph-syl .syl i{font-size:10px;color:#7A8EA3;font-style:normal;line-height:1.3;margin-top:3px;word-break:break-all;max-width:64px}
+.ph-tip{font-size:11px;color:#B4C2D4;margin-top:7px;font-weight:600}
+.spk{display:inline-block;cursor:pointer;margin-left:6px;font-size:16px;opacity:.7}
+.spk:active{opacity:1;transform:scale(1.2)}
+
+/* ---- 词库列表 ---- */
+.listbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;justify-content:center}
+.listbar select,.listbar input{
+  font-size:14px;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:600;
+}
+.wlist{max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.witem{display:flex;align-items:center;gap:9px;padding:11px;border-bottom:2px solid #F5F8FB;font-size:14px}
+.witem .w{font-weight:700;width:120px;flex:none;word-break:break-word;color:var(--deep)}
+.witem .m{color:#5A6B80;flex:1;font-size:13px}
+.witem .badge{font-size:10px;padding:3px 8px;border-radius:9px;flex:none;font-weight:700}
+.b-new{background:#DDF0FF;color:var(--blue)}
+.b-learn{background:#FFEEDA;color:var(--warn)}
+.b-done{background:#D6F5E3;color:var(--ok)}
+.witem .del{color:var(--no);cursor:pointer;flex:none;font-size:18px;padding:0 4px}
+
+/* ---- 备份卡片 ---- */
+.backup .bkbtns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.backup button{
+  font-size:14px;font-weight:700;padding:10px 16px;border-radius:14px;border:none;cursor:pointer;
+  background:#E8F6FF;color:var(--blue);box-shadow:0 3px 0 rgba(0,0,0,.08);
+}
+.backup button:active{transform:translateY(2px);box-shadow:none}
+.backup textarea{
+  width:100%;height:74px;font-size:11px;border-radius:12px;border:2px solid var(--line);
+  padding:8px;font-family:monospace;resize:vertical;
+}
+.mini{font-size:12px;color:var(--gray);text-align:center;margin-top:10px;line-height:1.8;font-weight:600}
+.reset{font-size:12px;color:var(--no);cursor:pointer;text-decoration:underline;font-weight:700}
+.kbd{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 4px;border-bottom:1px solid #F0F4F8;text-align:center}
+th{color:var(--deep);font-weight:700}
+
+/* ================= iPad / 平板 横竖屏 ================= */
+@media (min-width:768px){
+  body{font-size:17px;padding-bottom:16px}
+  .wrap{max-width:900px;padding:16px 20px}
+  /* 顶部导航取代底部 */
+  .tabs{display:flex}
+  .bottomnav{display:none}
+  header h1{font-size:26px}
+  header h1 .logo{font-size:31px}
+  .dash{grid-template-columns:repeat(5,1fr);gap:10px}
+  .stat b{font-size:30px}
+  .stat span{font-size:12px}
+  .qcard{min-height:400px;padding:34px 26px;border-radius:30px}
+  .word{font-size:58px}
+  .phon{font-size:20px}
+  .mean{font-size:24px}
+  .actions{max-width:560px;margin:16px auto 0;gap:12px}
+  .actions button{font-size:19px;padding:18px 10px}
+  .actions .flip{font-size:16px;padding:13px}
+  .toolbar select,.toolbar input,.listbar select,.listbar input{font-size:15px;padding:9px 13px}
+  .wlist{max-height:60vh}
+  .witem{font-size:15px;padding:12px}
+  .witem .w{width:150px;font-size:16px}
+  .backup textarea{height:90px;font-size:12px}
+}
+/* iPad 横屏：卡片+说明左右分栏，利用宽屏 */
+@media (min-width:900px) and (orientation:landscape){
+  .wrap{max-width:1080px}
+  #v-train .trainLayout{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+  .qcard{min-height:460px}
+  .word{font-size:64px}
+}
+/* 大屏 iPad Pro */
+@media (min-width:1024px){
+  .wrap{max-width:1120px}
+  .word{font-size:68px}
+  .qcard{min-height:480px}
+}
+/* ---- 辅助 ---- */
+.trainLayout{display:block}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+/* iPad 上 Safari 的 hover 会粘住，禁用点击高亮 */
+@media (hover:none){.actions button:hover{transform:none}}
