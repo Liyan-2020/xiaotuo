@@ -228,31 +228,34 @@ th{color:var(--deep);font-weight:700}
 /* iPad 上 Safari 的 hover 会粘住，禁用点击高亮 */
 @media (hover:none){.actions button:hover{transform:none}}
 
-/* ---- 声音切换按钮 ---- */
-#voiceBtn{
-  margin-left:auto; margin-right:8px;
-  font-size:14px; font-weight:700;
-  padding:7px 13px; border-radius:999px;
-  border:2px solid rgba(255,255,255,.6);
-  background:rgba(255,255,255,.28);
-  color:#fff; cursor:pointer;
+/* ---- 声音切换按钮：右上角竖排（手机）／横排（iPad） ---- */
+#soundBar{
+  position:absolute; right:10px; top:8px;
+  display:flex; flex-direction:column; gap:6px; align-items:stretch;
+  z-index:20;
+}
+#soundBar button{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-size:13px; font-weight:700; line-height:1;
+  padding:7px 10px; border-radius:999px;
+  border:2px solid rgba(255,255,255,.65);
+  background:rgba(255,255,255,.3);
+  color:var(--deep,#17494F); cursor:pointer;
   -webkit-tap-highlight-color:transparent;
   touch-action:manipulation;
   transition:transform .12s, background .2s;
   white-space:nowrap;
 }
-#voiceBtn:active{ transform:scale(.92); background:rgba(255,255,255,.45); }
-header{ display:flex; flex-direction:column; align-items:center; position:relative; }
-#voiceBtn{ position:absolute; right:12px; top:50%; transform:translateY(-50%); }
-#voiceBtn:active{ transform:translateY(-50%) scale(.92); }
+#soundBar button:active{ transform:scale(.93); background:rgba(255,255,255,.55); }
+#realBtn.on{ background:rgba(255,255,255,.85); border-color:var(--teal,#3FB8AC); }
+#soundBar button svg.ic{ width:1.3em; height:1.3em; margin:0; vertical-align:0; }
 @media(min-width:768px){
-  #voiceBtn{ right:20px; font-size:15px; padding:8px 16px; }
+  #soundBar{ right:18px; top:50%; transform:translateY(-50%); flex-direction:row; gap:8px; }
+  #soundBar button{ font-size:14px; padding:8px 14px; }
 }
-
+@media(max-width:380px){ #soundBar button .t{ display:none; } }
 
 /* ===== 真人发音/跟读/重音 ===== */
-#realBtn{font-size:15px}
-#realBtn.on{background:rgba(255,255,255,.25);border-radius:10px}
 .ph-btn,#phFollow,#phToggle{touch-action:manipulation}
 .syl{position:relative;transition:transform .15s,background .15s;border-radius:8px}
 .syl .mk{font-size:10px;background:#e8543f;color:#fff;border-radius:6px;padding:0 4px;margin-right:2px;font-style:normal;vertical-align:super}
@@ -270,3 +273,17 @@ svg.ic.ic-btn{width:1.25em;height:1.25em;vertical-align:-0.2em;margin-right:.28e
 #realBtn svg.ic,#voiceBtn svg.ic{margin-right:.25em}
 /* 首字图标按钮：去掉多余间距时仍保持居中 */
 button svg.ic{vertical-align:-0.2em}
+
+/* 图标放大（发音/慢速等主操作） */
+svg.ic.ic-lg{ width:1.5em !important; height:1.5em !important; vertical-align:-0.28em; stroke-width:2.2; }
+/* 慢速按钮的倍速角标 */
+.ph-btn{ position:relative; }
+.ph-btn .rate{
+  font-size:10px; font-weight:800; margin-left:3px;
+  background:rgba(0,0,0,.07); border-radius:5px; padding:1px 4px; vertical-align:middle;
+}
+.ph-btn.ph-play svg.ic.ic-lg{ width:1.35em !important; height:1.35em !important; }
+#phSlow{ padding-right:8px; }
+/* 标题给右上角按钮留位，避免文字被压 */
+header h1{ max-width:calc(100% - 96px); }
+@media(min-width:768px){ header h1{ max-width:calc(100% - 170px); } }
