@@ -1062,7 +1062,7 @@ var TTS={
       var ut=new SpeechSynthesisUtterance(' '); ut.volume=0; s2.speak(ut);
     }catch(e){}
   },
-  setVoice:function(m){ try{ this.setMode(m); }catch(e){} },
+  setVoice:function(m){ try{ this.setMode(m); }catch(e){} try{ if(window.AUDIO&&AUDIO.setAccent) AUDIO.setAccent(m); }catch(e){} },
   say:function(text,rate){
     if(!('speechSynthesis' in window)){ toast&&toast('当前浏览器不支持语音'); return; }
     try{
@@ -1084,16 +1084,21 @@ var TTS={
 var AUDIO={
   KEY:'xiaotuo_realvoice',
   on:true,
+  acc:(function(){ try{ return localStorage.getItem('xt_voice_mode')==='us'?'us':'uk'; }catch(e){ return 'uk'; } })(),
   cache:(function(){ try{return JSON.parse(localStorage.getItem('xiaotuo_audio_idx')||'{}');}catch(e){return {};} })(),
   mem:{}, playing:null, idxPromise:null, _idx:null,
   // 有道：国内可达性最好；dictionaryapi：海外备用
   SRV:[
-    {n:'youdao', u:function(w){return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type=1';}},
-    {n:'youdao2',u:function(w){return 'https://dict.youdao.com/dictvoice?le=eng&audio='+encodeURIComponent(w)+'&type=2';}},
-    {n:'dictapi',u:function(w){return 'https://api.dictionaryapi.dev/media/pronunciations/en/'+encodeURIComponent(w.toLowerCase().replace(/\s+/g,'-'))+'-uk.mp3';}}
+    /* v36: type=1 英音 / type=2 美音；按当前口音取，第二个源反向兜底 */
+    {n:'youdao', u:function(w,a){return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(w)+'&type='+(a==='us'?2:1);}},
+    {n:'youdao2',u:function(w,a){return 'https://dict.youdao.com/dictvoice?le=eng&audio='+encodeURIComponent(w)+'&type='+(a==='us'?1:2);}},
+    {n:'dictapi',u:function(w,a){return 'https://api.dictionaryapi.dev/media/pronunciations/en/'+encodeURIComponent(w.toLowerCase().replace(/\s+/g,'-'))+'-'+(a==='us'?'us':'uk')+'.mp3';}}
   ],
   init:function(){ try{ var v=localStorage.getItem(this.KEY); if(v==='0') this.on=false; }catch(e){} this.openDB(); },
   setOn:function(v){ this.on=!!v; try{ localStorage.setItem(this.KEY,this.on?'1':'0'); }catch(e){} },
+  /* v36: 录音口音跟随工具条英音/美音；缓存 key 带口音，英/美各存一份 */
+  acc:'uk',
+  setAccent:function(a){ var n=(a==='us')?'us':'uk'; if(this.acc!==n){ this.acc=n; this.playing=null; } },
   /* ---- IndexedDB 音频缓存 ---- */
   openDB:function(){
     var self=this;
@@ -1115,14 +1120,14 @@ var AUDIO={
     }catch(e){} },
   /* ---- 取音频 URL（内存→IDB→网络） ---- */
   resolve:function(word,cb){
-    var w=word.toLowerCase(), self=this;
-    if(this.mem[w]){ cb(this.mem[w]); return; }
+    var low=String(word||'').toLowerCase(), K=low+'|'+this.acc, self=this;
+    if(this.mem[K]){ cb(this.mem[K]); return; }
     try{
-      this.dbGet(w,function(blob){
-        if(blob){ self.mem[w]=URL.createObjectURL(blob); cb(self.mem[w]); }
-        else self.fetchNet(w,cb);
+      this.dbGet(K,function(blob){
+        if(blob){ self.mem[K]=URL.createObjectURL(blob); cb(self.mem[K]); }
+        else self.fetchNet(low,cb,self.acc,K);
       });
-    }catch(e){ this.fetchNet(w,cb); }
+    }catch(e){ this.fetchNet(low,cb,this.acc,K); }
   },
   fetchNet:function(w,cb){
     var self=this, i=0;
@@ -1136,7 +1141,7 @@ var AUDIO={
         clearTimeout(t);
         if(x.status>=200&&x.status<300&&x.response&&x.response.size>800){
           var url=URL.createObjectURL(x.response);
-          self.mem[w]=url; self.dbPut(w,x.response);
+          self.mem[K]=url; self.dbPut(K,x.response);
           try{ self.cache[w]=s.n; self.saveIdx(); }catch(e){}
           cb(url);
         } else next();
@@ -1163,7 +1168,7 @@ var AUDIO={
         a.onended=function(){ self.playing=null; onEnd&&onEnd(); };
         a.onerror=function(){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); };
         self.playing=a;
-        var p=a.play(); if(p&&p.catch) p.catch(function(){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); });
+        var p=a.play(); if(p&&p.catch) p.catch(function(){ try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(self.acc); }catch(e){} TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); });
       }catch(e){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); }
     });
     return true;
@@ -1919,20 +1924,33 @@ html body .actions button{font-size:18px !important;padding:17px 8px !important;
 (function(){
   var RM='xt_voice_real', VM='xt_voice_mode';
   function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
-  function isReal(){ try{ return !!(window.AUDIO&&AUDIO.isOn()); }catch(e){ return ls(RM)==='1'; } }
+  /* v35: 存档为唯一真相。v34 直接读 AUDIO.on，被 clickVoice 的 setOn(false) 改写后
+     与存档失步，导致高亮被强制锁在「机器」、点真人点不动 */
+  function isReal(){ try{ if(window.AUDIO&&typeof AUDIO.isOn==='function'){ var o=ls(RM);
+      if(o==='1'||o==='0') return o==='1'; return AUDIO.isOn(); } }catch(e){}
+      var o2=ls(RM); return (o2===null||o2===undefined)?true:o2==='1'; }
   function curMode(){ try{ var m=(window.TTS&&TTS.mode); if(m==='girl'||m==='boy'||m==='real'||m==='machine') m='uk'; if(m) return m; }catch(e){} var o=ls(VM); if(o==='girl'||o==='boy') o='uk'; return o||'uk'; }
   function paint(){
-    try{
-      var real=isReal(), m=curMode();
-      /* 分段控件高亮 */
+      /* v35: 每段独立 try。v34 整段一个 try{}catch(e){}，
+         任一处（旧按钮/翻转节点为 null）抛错就会静默吞掉，
+         导致后面的高亮代码永远跑不到 —— 表现就是「点了没反应」 */
+      var real=true,m='uk';
+      try{ real=isReal(); }catch(e){}
+      try{ m=curMode(); }catch(e){}
+      /* ① 新工具条高亮：最优先，绝不让它被别的代码拖累 */
+      try{
       document.querySelectorAll('#segReal button').forEach(function(b){
         b.classList.toggle('on', (b.getAttribute('data-real')==='1')===real);
         b.setAttribute('aria-pressed', ((b.getAttribute('data-real')==='1')===real)?'true':'false');
       });
+      }catch(e){}
+      try{
       document.querySelectorAll('#segVoice button').forEach(function(b){
         var on=b.getAttribute('data-v')===m;
         b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
       });
+      }catch(e){}
+      try{
       /* 同步隐藏的旧按钮，保持原逻辑可用 */
       var rb=document.getElementById('realBtn'), vb=document.getElementById('voiceBtn');
       if(rb){ var t=real?'真人':'机器', sp=rb.querySelector('span.v28t');
@@ -1944,29 +1962,36 @@ html body .actions button{font-size:18px !important;padding:17px 8px !important;
         vb.setAttribute('data-mode',m); vb.classList.toggle('sel',true); }
       document.querySelectorAll('.actions .flip,.actions button.flip,.flipBtn,.flipRow')
         .forEach(function(e){ e.style.display='none'; });
-    }catch(e){}
+      }catch(e){}
   }
+  window.__xtSync=paint;   /* v35: 供旧按钮/外部改动后回刷高亮 */
   function clickReal(v){
     /* v32: 真人/机器 只控制真人录音开关，不再污染 TTS.mode */
     try{
       /* v34: AUDIO 真实接口只有 setOn/isOn/stop/unlock/play，没有 toggle/set/switch */
+      try{ ls(RM, v?'1':'0'); }catch(e){}   /* v35: 先落存档，再同步引擎 */
       if(window.AUDIO){
         if(typeof AUDIO.setOn==='function') AUDIO.setOn(v);
         if(v){ if(AUDIO.unlock) AUDIO.unlock(); if(AUDIO.play) AUDIO.play('hello',1); }
         else { if(AUDIO.stop) AUDIO.stop(); TTS.unlock(); TTS.say('hello',0.85); }
       }
     }catch(e){}
-    try{ ls(RM, v?'1':'0'); }catch(e){}
     paint();
+    try{ if(typeof window.__xtSync==='function') window.__xtSync(); }catch(e){}
   }
   function clickVoice(m){
     /* v32: 单一数据源——直接驱动 TTS，不再间接点击旧按钮 */
     if(m!=='uk'&&m!=='us') m='uk';
     try{ ls(VM,m); }catch(e){}
     try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(m); }catch(e){}
-    try{ ls(RM,'0'); }catch(e){}          /* 选英/美音即回到机器发音 */
-    try{ if(window.AUDIO){ if(AUDIO.setOn) AUDIO.setOn(false); if(AUDIO.stop) AUDIO.stop(); } }catch(e){}
+    /* v36: 不再把真人顶回「机器」。真人模式下按新口音重读当前词 */
+    try{ if(window.AUDIO&&AUDIO.stop) AUDIO.stop(); }catch(e){}
+    try{ if(!isReal() && window.TTS && TTS.stop) TTS.stop(); }catch(e){}
+    try{ if(isReal() && window.AUDIO){ AUDIO.unlock();
+        var cw=''; try{ if(typeof queue!=='undefined'&&queue[qi]&&queue[qi].w) cw=queue[qi].w; }catch(e){}
+        AUDIO.play(cw||'hello',1); } }catch(e){}
     paint();
+    try{ if(typeof window.__xtSync==='function') window.__xtSync(); }catch(e){}
   }
   function bind(){
     document.querySelectorAll('#segReal button').forEach(function(b){
