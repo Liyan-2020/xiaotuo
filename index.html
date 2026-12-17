@@ -984,8 +984,8 @@ var TTS={
   cur:null,
   KEY:'xiaotuo_voice_mode',
   FEMALE:['samantha','karen','moira','tessa','fiona','serena','kate','libby','hazel','susan','allison','ava','alli','jenny','aria','jane','zira','google uk english female','google us english','microsoft aria','microsoft jenny','microsoft michelle','microsoft zira','microsoft libby','microsoft hazel'],
-  MALE:['daniel','oliver','george','arthur','alex','fred','tom','robert','microsoft david','microsoft mark','microsoft guy','google uk english male'],
-  CUTE:['samantha','moira','tessa','fiona','kate','serena','libby','aria','alli','ava','jenny'],
+  MALE:['daniel','oliver','george','arthur','alex','fred','tom','robert','microsoft david','microsoft mark','microsoft guy','google uk english male','male','man','_m_','_m-','-m-','siri_male','sirimale'],
+  CUTE:['samantha','moira','tessa','fiona','kate','serena','libby','aria','alli','ava','jenny','siri','female','_f_','_f-','-f-','woman','girl','compact'],
   init:function(){
     if(!('speechSynthesis' in window)) return;
     var self=this;
@@ -994,7 +994,7 @@ var TTS={
       var vs=speechSynthesis.getVoices()||[];
       if(!vs.length) return;
       self.voices=vs; self.ready=true;
-      self.cur=self.pickVoice(self.mode);
+      self.cur=self.recall()||self.pickVoice(self.mode); self.remember(self.cur);
       if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){self.paint();});}else self.paint();
     }
     pick();
@@ -1018,24 +1018,49 @@ var TTS={
       for(j=0;j<vs.length;j++){ if(/en/i.test(vs[j].lang||'')) return vs[j]; }
       return vs[0];
     }
+    /* v37: 同名去重 + 女声打分排序，避免列表顺序导致跳音 */
+    function nid(v){ return ((v.name||'')+' '+(v.voiceURI||'')).toLowerCase(); }
+    var selfT=this;
+    function isF(n){ for(var q=0;q<selfT.FEMALE.length;q++){ if(n.indexOf(selfT.FEMALE[q].toLowerCase())>=0) return true; } return false; }
+    function _unused2(n){ for(var q=0;q<this.FEMALE.length;q++){ if(n.indexOf(this.FEMALE[q].toLowerCase())>=0) return true; } return false; }
+    function score(v){
+      var n=nid(v), s=0;
+      if(isF(n)) s+=100;
+      if(/siri/.test(n)) s+=40;
+      if(/compact|premium|enhanced/.test(n)) s+=6;
+      if(/eloquence|espeak|freetts/.test(n)) s-=60;
+      return s;
+    }
+    function uniq(arr){ var seen={},out=[]; for(var t=0;t<arr.length;t++){ var k=nid(arr[t])+'|'+(arr[t].lang||''); if(!seen[k]){seen[k]=1;out.push(arr[t]);} } return out; }
+    var V=uniq(vs); vs=V;
     /* v33: 英音/美音 都优先女声——先在该口音内找女声，找不到再退回该口音任意音色 */
     if(mode==='uk'||mode==='us'){
-      var L=(mode==='uk')?/en-GB/i:/en-US/i, pool=[], k;
+      var L=(mode==='uk')?/en-GB/i:/en-US/i, pool=[], k, bb;
       for(j=0;j<vs.length;j++){ if(L.test(vs[j].lang||'')) pool.push(vs[j]); }
-      if(!pool.length) return this.pickVoice('girl');
-      for(k=0;k<this.FEMALE.length;k++){
-        for(j=0;j<pool.length;j++){
-          n=((pool[j].name||'')+' '+(pool[j].voiceURI||'')).toLowerCase();
-          if(n.indexOf(this.FEMALE[k].toLowerCase())>=0) return pool[j];
-        }
-      }
-      return pool[0];
+      pool=uniq(pool); pool.sort(function(x,y){ return score(y)-score(x); });
+      bb=pool[0]||null;
+      for(k=0;k<this.CUTE.length;k++){ for(j=0;j<pool.length;j++){
+        n=nid(pool[j]);
+        if(n.indexOf(this.CUTE[k].toLowerCase())>=0) return pool[j]; } }
+      for(k=0;k<this.FEMALE.length;k++){ for(j=0;j<pool.length;j++){
+        n=nid(pool[j]);
+        if(n.indexOf(this.FEMALE[k].toLowerCase())>=0) return pool[j]; } }
+      return bb;
     }
     return vs[0];
   },
+  VKEY:'xiaotuo_voice_uri',
+  remember:function(v){ try{ if(v) localStorage.setItem(this.VKEY,(v.name||'')+'|'+(v.voiceURI||'')); }catch(e){} },
+  recall:function(){
+    var s; try{ s=localStorage.getItem(this.VKEY)||''; }catch(e){ return null; }
+    if(!s) return null; var p=s.split('|'),vs=this.voices||[],i,n;
+    for(i=0;i<vs.length;i++){ n=(vs[i].name||'')+' '+(vs[i].voiceURI||''); if(n.toLowerCase().indexOf((p[0]||'').toLowerCase())>=0) return vs[i]; }
+    for(i=0;i<vs.length;i++){ if((vs[i].voiceURI||'')===p[1]) return vs[i]; }
+    return null;
+  },
   setMode:function(m){
     this.mode=m; try{ localStorage.setItem(this.KEY,m); }catch(e){}
-    this.cur=this.pickVoice(m); this.paint();
+    this.cur=this.recall()||this.pickVoice(m); this.remember(this.cur); this.paint();
     try{ speechSynthesis.cancel(); }catch(e){}
     this.unlock();
   },
@@ -1066,18 +1091,31 @@ var TTS={
   say:function(text,rate){
     if(!('speechSynthesis' in window)){ toast&&toast('当前浏览器不支持语音'); return; }
     try{
-      speechSynthesis.cancel();
+      var v=this.resolve();
       var u=new SpeechSynthesisUtterance(text);
-      var v=this.cur||this.pickVoice(this.mode);
       if(v){ u.voice=v; u.lang=v.lang||'en-GB'; } else u.lang='en-GB';
       u.rate=rate||this.rate;
       // 女声略升调，更软萌；男声压低一点
-      u.pitch=(this.mode==='girl')?1.18:(this.mode==='boy'?0.85:1);
+      u.pitch=(/girl|uk|us/.test(this.mode))?1.12:0.9;
       u.volume=1;
+      try{ speechSynthesis.cancel(); }catch(e){}
       speechSynthesis.speak(u);
+      /* v37: iOS 长文本/连续播放会中途回落到系统默认嗓音（常是男声），用定时器续命钉住音色 */
+      var self=this;
+      try{ if(this._pk) clearInterval(this._pk); }catch(e){}
+      this._pk=setInterval(function(){
+        try{
+          if(!speechSynthesis.speaking){ clearInterval(self._pk); self._pk=null; return; }
+          if(u.voice&&speechSynthesis.paused) speechSynthesis.resume();
+        }catch(e){}
+      },400);
     }catch(e){}
   },
-  stop:function(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  resolve:function(){ var v=this.cur; if(v){ var vs=this.voices||[]; if(vs.length&&vs.indexOf(v)<0) v=null; }
+    if(!v){ v=this.recall()||this.pickVoice(this.mode); this.cur=v; }
+    if(v&&/siri/i.test((v.name||'')+(v.voiceURI||''))) this.remember(v);
+    return v; },
+  stop:function(){ try{ if(this._pk){clearInterval(this._pk);this._pk=null;} }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
 };
 
 /* ================= 真人发音引擎（联网优先 / 断网回落 TTS） ================= */
