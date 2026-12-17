@@ -22,15 +22,15 @@
 <header>
   <h1><span class="logo"><svg class="ic"><use href="#i-dino"></use></svg></span>小托词汇<span class="logo"><svg class="ic"><use href="#i-star_fill"></use></svg></span></h1>
   <div id="soundBar">
-    <button id="realBtn" title="真人发音/机器发音切换（长按试听）"><svg class="ic ic-btn"><use href="#i-headset"></use></svg><span class="t">真人</span></button>
-    <button id="voiceBtn" title="切换发音声音（长按试听）"><svg class="ic ic-btn"><use href="#i-speaker"></use></svg><span class="t">女声</span></button>
+    <button id="realBtn" title="真人发音/机器发音切换（长按试听）"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-headset"></use></svg><span class="t">真人</span></button>
+    <button id="voiceBtn" title="切换发音声音（长按试听）"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-speaker2"></use></svg><span class="t">女声</span></button>
   </div>
 </header>
 
 <div class="tabs">
-  <div class="tab active" data-v="train"><svg class="ic ic-btn"><use href="#i-nav_study"></use></svg>今日训练</div>
-  <div class="tab" data-v="dash"><svg class="ic ic-btn"><use href="#i-nav_home"></use></svg>学习概览</div>
-  <div class="tab" data-v="list"><svg class="ic ic-btn"><use href="#i-nav_list"></use></svg>词库列表</div>
+  <div class="tab active" data-v="train"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-nav_study"></use></svg>今日训练</div>
+  <div class="tab" data-v="dash"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-nav_home"></use></svg>学习概览</div>
+  <div class="tab" data-v="list"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-nav_list"></use></svg>词库列表</div>
 </div>
 
 <!-- 训练视图 -->
@@ -62,7 +62,7 @@
   <div class="qcard" id="card">
     <span class="tag" id="tag"></span>
     <span class="lv" id="lv"></span>
-    <div class="word" id="word"><span id="wSpk" class="spk" title="播放发音"><svg class="ic ic-lg"><use href="#i-speaker"></use></svg></span>加载中…</div>
+    <div class="word" id="word"><span id="wSpk" class="word-spk" title="点击播放发音"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-speaker"></use></svg></span>加载中…</div>
     <div class="phon" id="phon"></div>
 <div id="phBox" class="ph-box"></div>
     <div class="mean" id="mean"></div>
@@ -71,11 +71,11 @@
     <div class="hint">点击翻面 · 左滑认识 右滑重来 · 上滑翻面</div>
   </div>
   <div class="actions">
-    <button class="again" id="bAgain"><svg class="ic ic-btn"><use href="#i-retry"></use></svg>重来</button>
-    <button class="hard" id="bHard"><svg class="ic ic-btn"><use href="#i-face_hard"></use></svg>困难</button>
+    <button class="again" id="bAgain"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-retry"></use></svg>重来</button>
+    <button class="hard" id="bHard"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-face_hard"></use></svg>困难</button>
     <button class="flip" id="bFlip">翻转</button>
-    <button class="good" id="bGood"><svg class="ic ic-btn"><use href="#i-face_ok"></use></svg>一般</button>
-    <button class="easy" id="bEasy"><svg class="ic ic-btn"><use href="#i-face_easy"></use></svg>简单</button>
+    <button class="good" id="bGood"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-face_ok"></use></svg>一般</button>
+    <button class="easy" id="bEasy"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-face_easy"></use></svg>简单</button>
   </div>
   <div class="mini">答得越差间隔越短 · <span class="reset" id="resetProg">重置全部进度</span></div>
   <div class="kbd">空格=翻面 · 1/2/3/4=评分</div>
@@ -102,14 +102,14 @@
     <div id="stageBars"></div>
   </div>
   <div class="card">
-    <h3><svg class="ic ic-btn"><use href="#i-save"></use></svg>进度备份 / 迁移</h3>
+    <h3><svg class="ic ic-btn" aria-hidden="true"><use href="#i-save"></use></svg>进度备份 / 迁移</h3>
     <div style="font-size:12px;color:#556;line-height:1.7;margin-bottom:10px">
     进度只存在<b>本机浏览器</b>，换手机、换浏览器、清缓存都会丢。<br>
     换设备前先<b>导出</b>，存到微信收藏或备忘录；在新设备打开同一链接后<b>导入</b>即可接着刷。
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <button id="btnExport" style="flex:1;min-width:120px;padding:11px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer"><svg class="ic ic-btn"><use href="#i-download"></use></svg>导出进度</button>
-      <button id="btnImport" style="flex:1;min-width:120px;padding:11px;border:0;border-radius:9px;background:#eef2f7;color:#334;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)"><svg class="ic ic-btn"><use href="#i-upload"></use></svg>导入进度</button>
+      <button id="btnExport" style="flex:1;min-width:120px;padding:11px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:14px;font-weight:600;cursor:pointer"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-download"></use></svg>导出进度</button>
+      <button id="btnImport" style="flex:1;min-width:120px;padding:11px;border:0;border-radius:9px;background:#eef2f7;color:#334;font-size:14px;font-weight:600;cursor:pointer;border:1px solid var(--line)"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-upload"></use></svg>导入进度</button>
       <button id="btnReset" style="padding:11px 14px;border:0;border-radius:9px;background:#fff;color:#c0392b;font-size:13px;cursor:pointer;border:1px solid #f0c9c3">清空</button>
     </div>
     <textarea id="ioBox" placeholder="点「导出进度」后，这里会出现一串备份码，长按全选复制保存。&#10;&#10;导入时：把备份码粘贴到这里，再点「确认导入」。"
@@ -1073,9 +1073,9 @@ function render(word){
   var _tot=_lens.reduce(function(a,b){return a+b;},0)||1;
   var _acc=0;
   var h='<div class="ph-head">'
-      + '<button class="ph-btn ph-play" id="phPlay"><svg class="ic ic-btn"><use href="#i-speaker"></use></svg>整词发音</button>'
+      + '<button class="ph-btn ph-play" id="phPlay"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-speaker"></use></svg>整词发音</button>'
       + '<button class="ph-btn" id="phSlow"><svg class="ic ic-btn ic-lg"><use href="#i-turtle"></use></svg>慢速<b class="rate" id="phRate">0.6x</b></button>'
-      + '<button class="ph-btn" id="phFollow"><svg class="ic ic-btn"><use href="#i-swap"></use></svg>跟读</button>'+'<button class="ph-btn" id="phToggle"><svg class="ic ic-btn"><use href="#i-letters"></use></svg>拼读拆解</button>'
+      + '<button class="ph-btn" id="phFollow"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-headset"></use></svg>跟读</button>'+'<button class="ph-btn" id="phToggle"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-letters"></use></svg>拼读拆解</button>'
       + '</div>'
       + '<div class="ph-syl">';
   syl.forEach(function(s,idx){

@@ -24,7 +24,7 @@ header{text-align:center;margin:8px 0 12px}
 header h1{
   font-size:22px;color:var(--deep);letter-spacing:.5px;
   display:inline-flex;align-items:center;gap:8px;
-}
+max-width:calc(100% - 155px);}
 header h1 .logo{
   font-size:26px;display:inline-block;
   animation:bounce 2.6s ease-in-out infinite;
@@ -228,62 +228,44 @@ th{color:var(--deep);font-weight:700}
 /* iPad 上 Safari 的 hover 会粘住，禁用点击高亮 */
 @media (hover:none){.actions button:hover{transform:none}}
 
-/* ---- 声音切换按钮：右上角竖排（手机）／横排（iPad） ---- */
+/* ---- 声音切换按钮：一律横排等大（手机/iPad 统一） ---- */
 #soundBar{
   position:absolute; right:10px; top:8px;
-  display:flex; flex-direction:column; gap:6px; align-items:stretch;
-  z-index:20;
+  display:flex; flex-direction:row; gap:6px; align-items:center; justify-content:flex-end;
+  flex-wrap:nowrap; z-index:20;
 }
 #soundBar button{
   display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  font-size:13px; font-weight:700; line-height:1;
-  padding:7px 10px; border-radius:999px;
-  border:2px solid rgba(255,255,255,.65);
-  background:rgba(255,255,255,.3);
+  flex:0 0 auto; box-sizing:border-box; height:30px; padding:0 10px;
+  font-size:12.5px; font-weight:700; line-height:1; border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.75);
+  background:rgba(255,255,255,.34);
   color:var(--deep,#17494F); cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:manipulation;
-  transition:transform .12s, background .2s;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:transform .12s, background .2s, border-color .2s;
   white-space:nowrap;
 }
-#soundBar button:active{ transform:scale(.93); background:rgba(255,255,255,.55); }
-#realBtn.on{ background:rgba(255,255,255,.85); border-color:var(--teal,#3FB8AC); }
-#soundBar button svg.ic{ width:1.3em; height:1.3em; margin:0; vertical-align:0; }
+#soundBar button:active{ transform:scale(.92); background:rgba(255,255,255,.6); }
+#realBtn.on{ background:rgba(255,255,255,.92); border-color:var(--teal,#3FB8AC); }
+#soundBar button svg.ic{ width:15px; height:15px; margin:0; flex:0 0 auto; display:block; }
+#soundBar button .t{ display:inline-block; line-height:1; }
+@media(max-width:380px){ #soundBar button .t{ display:none; } #soundBar button{ padding:0 8px; } }
 @media(min-width:768px){
-  #soundBar{ right:18px; top:50%; transform:translateY(-50%); flex-direction:row; gap:8px; }
-  #soundBar button{ font-size:14px; padding:8px 14px; }
+  #soundBar{ right:18px; top:50%; transform:translateY(-50%); gap:8px; }
+  #soundBar button{ height:34px; padding:0 13px; font-size:13px; gap:5px; }
+  #soundBar button svg.ic{ width:17px; height:17px; }
 }
-@media(max-width:380px){ #soundBar button .t{ display:none; } }
 
-/* ===== 真人发音/跟读/重音 ===== */
-.ph-btn,#phFollow,#phToggle{touch-action:manipulation}
-.syl{position:relative;transition:transform .15s,background .15s;border-radius:8px}
-.syl .mk{font-size:10px;background:#e8543f;color:#fff;border-radius:6px;padding:0 4px;margin-right:2px;font-style:normal;vertical-align:super}
-.syl.stress1 b{font-size:1.18em;font-weight:800;color:var(--ink,#243)}
-.syl.stress1 b::after{content:"";position:absolute;left:10%;right:10%;top:-2px;height:3px;border-radius:2px;background:#e8543f}
-.syl.playing{background:#ffd54f;transform:scale(1.12);box-shadow:0 2px 8px rgba(0,0,0,.15)}
-
-/* ===== SVG 图标（替代 emoji，随主题 currentColor 变色） ===== */
-svg.ic{width:1em;height:1em;display:inline-block;vertical-align:-0.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;pointer-events:none}
-h1 .logo svg.ic{width:1.05em;height:1.05em;vertical-align:-0.1em;stroke-width:1.9}
-svg.ic.ic-btn{width:1.25em;height:1.25em;vertical-align:-0.2em;margin-right:.28em;stroke-width:2.1}
-.spk svg.ic{width:1.15em;height:1.15em;vertical-align:-0.15em}
-.nv .ic svg.ic,.tab svg.ic{width:1.3em;height:1.3em;vertical-align:-0.22em}
-.ph-btn svg.ic{margin-right:.3em}
-#realBtn svg.ic,#voiceBtn svg.ic{margin-right:.25em}
-/* 首字图标按钮：去掉多余间距时仍保持居中 */
-button svg.ic{vertical-align:-0.2em}
-
-/* 图标放大（发音/慢速等主操作） */
-svg.ic.ic-lg{ width:1.5em !important; height:1.5em !important; vertical-align:-0.28em; stroke-width:2.2; }
-/* 慢速按钮的倍速角标 */
-.ph-btn{ position:relative; }
-.ph-btn .rate{
-  font-size:10px; font-weight:800; margin-left:3px;
-  background:rgba(0,0,0,.07); border-radius:5px; padding:1px 4px; vertical-align:middle;
+/* ---- 单词旁发音按钮（独立类，勿与隐藏文字的 .spk 混用） ---- */
+.word-spk{
+  display:inline-flex !important; align-items:center; justify-content:center;
+  width:32px; height:32px; margin-right:8px; vertical-align:middle; flex:0 0 auto;
+  border-radius:50%; background:#fff; color:var(--teal,#3FB8AC);
+  cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  box-shadow:0 2px 6px rgba(20,80,80,.16);
+  transition:transform .12s, background .12s;
 }
-.ph-btn.ph-play svg.ic.ic-lg{ width:1.35em !important; height:1.35em !important; }
-#phSlow{ padding-right:8px; }
-/* 标题给右上角按钮留位，避免文字被压 */
-header h1{ max-width:calc(100% - 96px); }
-@media(min-width:768px){ header h1{ max-width:calc(100% - 170px); } }
+.word-spk svg.ic{ width:19px; height:19px; margin:0; display:block; }
+.word-spk:active{ transform:scale(.86); background:#E6F7F4; }
+@media(min-width:768px){ .word-spk{ width:38px; height:38px; } .word-spk svg.ic{ width:23px; height:23px; } }
+
