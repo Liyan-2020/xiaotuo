@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="ocean">
-<head><style id="icForce">
-svg[class],svg.ic,svg.icon,.ic-btn svg,.word-spk svg,.bottomnav svg,.rating-card svg,[data-ic] svg{fill:none!important;stroke:currentColor!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-svg.ic [fill="currentColor"],svg.icon [fill="currentColor"]{fill:currentColor!important;stroke:none!important}
-</style>
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
 <title>小托词汇 · 艾宾浩斯复习训练</title>
@@ -16,8 +13,280 @@ svg.ic [fill="currentColor"],svg.icon [fill="currentColor"]{fill:currentColor!im
 <meta name="apple-mobile-web-app-title" content="小托词汇">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="kids.css">
-<link rel="stylesheet" href="themes.css?v=1">
+<style id="kidsCss">
+/* ===== v14 顶栏 + 导航：唯一权威规则，无重复、无嵌套media ===== */
+header{position:relative;text-align:center;padding:14px 0 12px;margin:0}
+header h1{margin:0 auto;padding:0 230px;font-size:26px;font-weight:800;
+  letter-spacing:1px;white-space:nowrap;color:var(--deep,#17494F);
+  display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+header h1 .logo{width:30px;height:30px;flex:0 0 auto;display:inline-flex;
+  animation:bounce 2.6s ease-in-out infinite}
+header h1 .logo svg{width:100%;height:100%;display:block}
+header h1 .btxt{display:inline-block;white-space:nowrap}
+/* 声音条：独立一行，绝对定位到header右下，不参与文档流、不挤压标题 */
+#soundBar{position:absolute;right:52px;top:50%;transform:translateY(-50%);
+  z-index:60;display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
+#topTools{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
+#topTools>button,#soundBar>button{display:inline-flex;align-items:center;justify-content:center;
+  gap:5px;flex:0 0 auto;box-sizing:border-box;height:32px;padding:0 11px;
+  font-size:13px;font-weight:700;line-height:1;border-radius:16px;white-space:nowrap;
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);
+  color:var(--deep,#0f4c5c);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;transition:transform .12s}
+#topTools>button:active,#soundBar>button:active{transform:scale(.93)}
+#topTools>button .t,#soundBar>button .t{display:inline;font-size:13px;line-height:1}
+#topTools>button svg.ic,#soundBar>button svg.ic{width:16px;height:16px;flex:0 0 auto;display:block;margin:0}
+#themeBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;padding:0!important;border-radius:50%;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center;z-index:61;
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);cursor:pointer}
+#themeBtn svg.ic{width:17px;height:17px;display:block;margin:0}
+/* 导航卡片：限高，别在iPad上顶满屏 */
+.tabs{display:flex;flex-direction:row;gap:10px;width:100%;box-sizing:border-box;
+  margin:0 0 12px;flex-wrap:nowrap}
+.tabs .tab{flex:1 1 0;min-width:0;height:112px;padding:8px 6px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;font-weight:700;border-radius:14px;cursor:pointer;
+  background:rgba(255,255,255,.9);border:1.5px solid var(--line,#CFE9E3);color:var(--deep,#17494F)}
+.tabs .tab svg.ic{width:34px;height:34px;flex:0 0 auto;display:block;margin:0}
+.tabs .tab span{display:block;white-space:nowrap;font-size:13px;line-height:1}
+@media(max-width:380px){
+  header h1{padding:0 118px;font-size:22px}
+  header h1 .logo{width:26px;height:26px}
+  #soundBar{right:44px;gap:6px}
+  #topTools>button .t,#soundBar>button .t{display:none}
+  #topTools>button,#soundBar>button{padding:0 8px}
+  .tabs .tab{height:96px}.tabs .tab svg.ic{width:28px;height:28px}
+}
+@media(min-width:768px){
+  header{padding:18px 0 14px}
+  header h1{font-size:30px;padding:0 280px;gap:10px}
+  header h1 .logo{width:36px;height:36px}
+  #soundBar{right:64px;gap:10px}
+  #topTools>button,#soundBar>button{height:36px;padding:0 14px;font-size:14px;border-radius:18px}
+  #topTools>button .t,#soundBar>button .t{font-size:14px}
+  #topTools>button svg.ic,#soundBar>button svg.ic{width:18px;height:18px}
+  #themeBtn{width:38px;height:38px;right:14px}
+  #themeBtn svg.ic{width:19px;height:19px}
+  .tabs{gap:14px;margin-bottom:14px}
+  .tabs .tab{height:120px;font-size:15px;border-radius:16px}
+  .tabs .tab svg.ic{width:40px;height:40px}
+  .tabs .tab span{font-size:15px}
+}
+@media(min-width:1024px){
+  .tabs .tab{height:104px}
+  .tabs .tab svg.ic{width:36px;height:36px}
+}
+/* iPad横屏分栏时导航收窄 */
+@media(min-width:1024px) and (orientation:landscape){
+  .tabs .tab{height:92px}.tabs .tab svg.ic{width:32px;height:32px}
+}
+
+/*BASE*/
+</style>
+<style id="themesCss">
+/* ===== 小托词汇 · 4套主题（由 themes.js 给 <html> 加 data-theme 生效） ===== */
+/* 只覆盖颜色变量，布局完全共用，切换不会跳版 */
+
+/* ---- 1. 海洋探险：安静专注，长时间看不累 ---- */
+html[data-theme="ocean"]{
+  --blue:#0E7C86;--deep:#0E4D6B;--sky:#22D3EE;
+  --bg:#EAF6FA;--card:#ffffff;
+  --ok:#059669;--no:#E11D48;--warn:#F4A261;--star:#FBBF24;--pink:#3BA99C;--purple:#6366F1;
+  --line:#D7ECF5;--ink:#334E68;--gray:#7C93A8;
+  --sh:0 6px 0 rgba(14,77,107,.07),0 10px 24px rgba(14,77,107,.10);
+}
+html[data-theme="ocean"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(34,211,238,.16),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(5,150,105,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(244,162,97,.13),transparent 30%);
+}
+
+/* ---- 2. 太空星际：深蓝紫，像夜空里的学习舱 ---- */
+html[data-theme="space"]{
+  --blue:#7C3AED;--deep:#3B2E7E;--sky:#A78BFA;
+  --bg:#EEEAF7;--card:#ffffff;
+  --ok:#10B981;--no:#EF4444;--warn:#FBBF24;--star:#FDE047;--pink:#C084FC;--purple:#6D28D9;
+  --line:#E0D8F5;--ink:#2E2662;--gray:#8174A8;
+  --sh:0 6px 0 rgba(59,46,126,.07),0 10px 24px rgba(59,46,126,.12);
+}
+html[data-theme="space"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(167,139,250,.18),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(251,191,36,.12),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(109,40,217,.10),transparent 30%);
+}
+html[data-theme="space"] header h1 .logo{animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+
+/* ---- 3. 森林动物：绘本感，低龄最亲切 ---- */
+html[data-theme="forest"]{
+  --blue:#3E8E5A;--deep:#1F6B3B;--sky:#84CC16;
+  --bg:#F2F7E9;--card:#ffffff;
+  --ok:#4D9A3F;--no:#E0533D;--warn:#F59E0B;--star:#FACC15;--pink:#F472B6;--purple:#7C9E3E;
+  --line:#DBEBC9;--ink:#2F4F36;--gray:#7B917F;
+  --sh:0 6px 0 rgba(31,107,59,.07),0 10px 24px rgba(31,107,59,.10);
+}
+html[data-theme="forest"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(132,204,22,.14),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(244,114,182,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(245,158,11,.12),transparent 30%);
+}
+
+/* ---- 4. 糖果甜梦：粉紫柔和 ---- */
+html[data-theme="candy"]{
+  --blue:#DB2777;--deep:#9D3F72;--sky:#F9A8D4;
+  --bg:#FDF2F6;--card:#ffffff;
+  --ok:#3BB273;--no:#F43F5E;--warn:#FB923C;--star:#FBBF24;--pink:#EC4899;--purple:#A855F7;
+  --line:#FADDE8;--ink:#5B2A49;--gray:#A98397;
+  --sh:0 6px 0 rgba(157,63,114,.07),0 10px 24px rgba(157,63,114,.10);
+}
+html[data-theme="candy"] body{
+  background-image:radial-gradient(circle at 12% 8%,rgba(249,168,212,.20),transparent 26%),
+                   radial-gradient(circle at 88% 14%,rgba(168,85,247,.10),transparent 24%),
+                   radial-gradient(circle at 50% 92%,rgba(251,191,36,.13),transparent 30%);
+}
+
+/* ---- 主题切换按钮 ---- */
+.theme-btn{
+  position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:60;
+  width:42px;height:42px;border-radius:14px;border:2px solid var(--line);
+  background:var(--card);color:var(--deep);font-size:20px;line-height:1;
+  cursor:pointer;box-shadow:var(--sh);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s;
+}
+.theme-btn:active{transform:scale(.9)}
+/* 主题名小标签（iPad 横屏显示在按钮左侧） */
+.theme-name{
+  position:fixed;top:calc(14px + env(safe-area-inset-top));right:62px;z-index:59;
+  font-size:11px;color:var(--gray);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:3px 8px;pointer-events:none;
+  opacity:0;transition:opacity .2s;white-space:nowrap;
+}
+.theme-name.show{opacity:1}
+/* 选择面板 */
+.theme-panel{
+  position:fixed;top:calc(58px + env(safe-area-inset-top));right:12px;z-index:61;
+  background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.14);
+  display:none;min-width:132px;
+}
+.theme-panel.open{display:block}
+.theme-panel .tp-title{font-size:11px;color:var(--gray);padding:2px 6px 6px}
+.theme-panel .tp-item{
+  display:flex;align-items:center;gap:8px;width:100%;
+  padding:9px 10px;border-radius:11px;border:none;background:transparent;
+  font-size:14px;color:var(--ink);cursor:pointer;text-align:left;
+  font-family:inherit;
+}
+.theme-panel .tp-item:active{background:var(--line)}
+.theme-panel .tp-item.on{background:var(--line);font-weight:600;color:var(--deep)}
+.theme-panel .tp-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.08)}
+/* 有主题按钮时，标题留出让位，避免文字被按钮压住 */
+header{padding-right:56px}
+
+</style>
+<style id="v15-topbar">
+/* ===== v15 顶栏：右上角横排（唯一权威规则，放最后加载，不被覆盖） ===== */
+header{position:relative;text-align:center;padding:12px 0 10px;margin:0 0 10px;
+  box-sizing:border-box;min-height:56px}
+header h1{margin:0 auto;padding:0 150px!important;font-size:26px;font-weight:800;
+  letter-spacing:1px;white-space:nowrap;color:var(--deep,#17494F);
+  display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;
+  max-width:none!important}
+header h1 .logo{width:28px;height:28px;flex:0 0 auto;display:inline-flex;
+  animation:bounce 2.6s ease-in-out infinite}
+header h1 .logo svg{width:100%;height:100%;display:block}
+header h1 .brand-txt{display:inline-block;white-space:nowrap}
+header p{display:none}
+
+/* 右上角：两枚声音按钮 + 调色板，同一行横排、垂直居中 */
+#soundBar{position:absolute!important;right:10px!important;top:50%!important;
+  left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;
+  z-index:60;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;
+  gap:6px;flex-wrap:nowrap;margin:0;padding:0;width:auto;height:auto;background:none;border:0}
+#topTools{display:flex;flex-direction:row;align-items:center;gap:6px;
+  flex-wrap:nowrap;margin:0;padding:0;width:auto;background:none;border:0}
+#topTools>button,#soundBar>button{display:inline-flex;align-items:center;justify-content:center;
+  gap:4px;flex:0 0 auto;box-sizing:border-box;height:30px;padding:0 9px;
+  font-size:12px;font-weight:700;line-height:1;border-radius:15px;white-space:nowrap;
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);
+  color:var(--deep,#0f4c5c);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;transition:transform .12s;margin:0}
+#topTools>button:active,#soundBar>button:active{transform:scale(.93)}
+#topTools>button .t,#soundBar>button .t{display:inline;font-size:12px;line-height:1}
+#topTools>button svg.ic,#soundBar>button svg.ic{width:15px;height:15px;
+  flex:0 0 auto;display:block;margin:0}
+/* 调色板：同排第三枚，圆形 */
+#themeBtn{position:static!important;right:auto!important;top:auto!important;
+  left:auto!important;bottom:auto!important;transform:none!important;
+  width:30px!important;height:30px!important;padding:0!important;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  box-sizing:border-box;margin:0;z-index:61;
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line,#CFE9E3);cursor:pointer}
+#themeBtn svg.ic{width:15px;height:15px;display:block;margin:0}
+
+/* 窄屏：藏文字只留图标，保证三枚不换行 */
+@media(max-width:420px){
+  header h1{padding:0 108px!important;font-size:21px}
+  header h1 .logo{width:24px;height:24px}
+  #soundBar{right:8px!important;gap:5px}
+  #topTools>button .t,#soundBar>button .t{display:none}
+  #topTools>button,#soundBar>button{padding:0; width:28px; height:28px; border-radius:50%}
+  #topTools>button svg.ic,#soundBar>button svg.ic{width:14px;height:14px}
+  #themeBtn{width:28px!important;height:28px!important}
+  #themeBtn svg.ic{width:14px!important;height:14px!important}
+}
+/* iPad：同排放大 */
+@media(min-width:768px){
+  header{padding:16px 0 12px;min-height:64px}
+  header h1{font-size:30px;padding:0 250px!important;gap:10px}
+  header h1 .logo{width:34px;height:34px}
+  #soundBar{right:16px!important;gap:8px}
+  #topTools>button,#soundBar>button{height:36px;padding:0 13px;font-size:13px;border-radius:18px}
+  #topTools>button .t,#soundBar>button .t{font-size:13px}
+  #topTools>button svg.ic,#soundBar>button svg.ic{width:17px;height:17px}
+  #themeBtn{width:36px!important;height:36px!important}
+  #themeBtn svg.ic{width:17px!important;height:17px!important}
+}
+/* 导航卡片限高，别在iPad上顶满屏 */
+.tabs .tab{height:104px}
+.tabs .tab svg.ic{width:34px;height:34px}
+@media(min-width:768px){.tabs .tab{height:116px}.tabs .tab svg.ic{width:38px;height:38px}}
+@media(min-width:1024px) and (orientation:landscape){.tabs .tab{height:92px}.tabs .tab svg.ic{width:32px;height:32px}}
+
+</style>
+<script id="v15-topbar-js">
+/* v15: 调色板按钮收进右上角，与两枚声音按钮同一行横排 */
+(function(){
+  var CSS='position:static!important;right:auto!important;top:auto!important;left:auto!important;'+
+          'bottom:auto!important;transform:none!important;float:none!important;'+
+          'display:inline-flex!important;align-items:center;justify-content:center;'+
+          'flex:0 0 auto;margin:0 0 0 2px!important;vertical-align:middle;z-index:auto!important;';
+  function size(tb,w){
+    tb.style.cssText=CSS+'width:'+w+'px!important;height:'+w+'px!important;'+
+      'min-width:'+w+'px!important;max-width:'+w+'px!important;padding:0!important;'+
+      'border-radius:50%;box-sizing:border-box;font-size:'+Math.round(w*0.47)+'px!important;line-height:1!important;';
+    tb.setAttribute('data-v15','1');
+  }
+  function place(){
+    var bar=document.getElementById('soundBar');
+    var tb=document.getElementById('themeBtn')||document.querySelector('.theme-btn');
+    if(!bar||!tb) return false;
+    if(tb.parentNode!==bar) bar.appendChild(tb);
+    var w=(window.innerWidth>=768)?36:((window.innerWidth<=420)?28:30);
+    size(tb,w);
+    return true;
+  }
+  var tries=0;
+  var mo=new MutationObserver(function(){ if(place()&&++tries>6) mo.disconnect(); });
+  mo.observe(document.documentElement,{childList:true,subtree:true});
+  if(document.body) mo.observe(document.body,{childList:true,subtree:true});
+  ['load','DOMContentLoaded'].forEach(function(e){window.addEventListener(e,function(){[20,80,200,500,1000].forEach(function(t){setTimeout(place,t);});});});
+  window.addEventListener('resize',function(){place();});
+  setInterval(function(){ if(!place()){} },800);
+})();
+</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" id="__sprite" data-v="11"><symbol id="i-dino" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M13.8 4.6c-2.9 0-5 1.9-5.4 4.7-2.3.5-3.9 2.1-3.9 4.2 0 1.1.4 2.2 1.2 3-.4.9-.5 2-.2 2.9.3-.7.7-1.3 1.4-1.7.8.6 1.8 1 2.8 1 1.2 0 2.4-.5 3.2-1.4.5.5 1.1.8 1.9.8 1 0 1.9-.7 2.1-1.8 1.9-.4 3.3-1.9 3.3-3.8 0-1.7-1-3.1-2.5-3.7-.3-2.8-2.3-4.9-4.9-4.9Z"/>
@@ -45,14 +314,14 @@ svg.ic [fill="currentColor"],svg.icon [fill="currentColor"]{fill:currentColor!im
 <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M10.1 19.7v-4.3h3.8v4.3"/></symbol><symbol id="i-nav_list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M8.8 6.8h9.4M8.8 12h9.4M8.8 17.2h9.4"/>
 <circle cx="5.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.2" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5.2" cy="17.2" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 3.6s.9 2.4-.6 4.6c-1.6 2.3-3.6 3.2-3.6 6.2a5.8 5.8 0 0 0 8.4 5.2c1.3-.8 2.2-2.1 2.2-3.7 0-2.3-1.4-3.6-2.4-5-.8 1-1.7 1.4-2.4 1.2.5-2.6-.6-6.4-1.6-8.5Z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" cx="12" cy="12" r="8.2"/>
 <circle fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" cx="12" cy="12" r="4.6"/>
-<circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="m5 12.6 4.6 4.6L19 7.2"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" cx="12" cy="12" r="8.2"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 7.4V12l3.2 2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 6.3C10.4 5.1 8.3 4.5 4.9 4.7v12.9c3.4-.2 5.5.4 7.1 1.6 1.6-1.2 3.7-1.8 7.1-1.6V4.7c-3.4-.2-5.5.4-7.1 1.6Z"/>
-<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 6.3v12.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4.8 5.2h11l3.4 3.4v10.2c0 .6-.5 1-1 1H4.8c-.6 0-1-.4-1-1V6.2c0-.6.4-1 1-1Z"/>
+<circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="m5 12.6 4.6 4.6L19 7.2"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" cx="12" cy="12" r="8.2"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 7.4V12l3.2 2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 6.3C10.4 5.1 8.3 4.5 4.9 4.7v11.9c3.4-.2 5.5.4 7.1 1.6 1.6-1.2 3.7-1.8 7.1-1.6V4.7c-3.4-.2-5.5.4-7.1 1.6Z"/>
+<path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 6.3v11.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4.8 5.2h11l3.4 3.4v10.2c0 .6-.5 1-1 1H4.8c-.6 0-1-.4-1-1V6.2c0-.6.4-1 1-1Z"/>
 <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M7.6 5.2v4.4h7.2V5.2M7.8 19.8v-4.6h8.4v4.6"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 3.8v9.6M8.4 10l3.6 3.6 3.6-3.6M4.6 16.4v2.2c0 .6.5 1 1 1h12.8c.5 0 1-.4 1-1v-2.2"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 13.4V3.8M8.4 7.4 12 3.8l3.6 3.6M4.6 16.4v2.2c0 .6.5 1 1 1h12.8c.5 0 1-.4 1-1v-2.2"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4.8 6.8h14.4M9.4 6.8V4.9c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1v1.9"/>
 <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M6.6 6.8l.9 11.4c0 .6.5 1 1.1 1h7c.6 0 1-.4 1.1-1l.9-11.4"/>
 <path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M10.4 10.4v5M13.6 10.4v5"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="m6.6 9.4 5.4 5.2 5.4-5.2"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4.6 6.4h14.8M7.4 12h9.2M10 17.6h4"/></symbol></svg>
 <div class="wrap">
 <header>
-  <h1><span class="logo"><svg class="ic"><use href="#i-dino"></use></svg></span>小托词汇<span class="logo"><svg class="ic"><use href="#i-star_fill"></use></svg></span></h1>
+  <h1><span class="logo"><svg class="ic"><use href="#i-dino"></use></svg></span><span class="brand-txt">小托词汇</span><span class="logo"><svg class="ic"><use href="#i-star_fill"></use></svg></span></h1>
   <div id="soundBar">
     <div id="topTools"><button id="realBtn" title="真人发音/机器发音切换（长按试听）"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-headset"></use></svg><span class="t">真人</span></button>
     <button id="voiceBtn" title="切换发音声音（长按试听）"><svg class="ic ic-btn" aria-hidden="true"><use href="#i-speaker"></use></svg><span class="t">女声</span></button></div>
@@ -477,7 +746,7 @@ document.querySelectorAll('.bottomnav .nv').forEach(n=>{
 /* 离线缓存：托管后首次打开即缓存，之后断网/加到主屏幕都可离线用 */
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    if(location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js')}.catch(function(){});
   });
 }
 </script>
