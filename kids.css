@@ -269,3 +269,85 @@ th{color:var(--deep);font-weight:700}
 .word-spk:active{ transform:scale(.86); background:#E6F7F4; }
 @media(min-width:768px){ .word-spk{ width:38px; height:38px; } .word-spk svg.ic{ width:23px; height:23px; } }
 
+
+/* ==== v10 图标修正：线性描边，禁止被填成黑块 ==== */
+svg.icon,[class*="-icon"] svg,use{ }
+svg.icon{
+  width:1em;height:1em;display:inline-block;vertical-align:-.12em;
+  fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;flex:none;
+}
+svg.icon *{stroke:currentColor;}
+svg.icon [fill="currentColor"],svg.icon circle[fill="currentColor"]{fill:currentColor;stroke:none;}
+/* 任何容器都不得把图标填成实心 */
+.btn svg.icon,.tab svg.icon,.spk-btn svg.icon,.fab svg.icon,.seg svg.icon{fill:none;stroke:currentColor;}
+
+/* ==== v10 顶栏工具组：两枚并排，永不被覆盖 ==== */
+#topTools{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;
+  display:flex;flex-direction:row;align-items:center;gap:8px;z-index:60;}
+#topTools>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:31px;padding:0 11px;border-radius:16px;white-space:nowrap;
+  font-size:13px;line-height:1;background:rgba(255,255,255,.9);border:1.5px solid #CFE9E3;color:#0f4c5c;cursor:pointer;}
+#topTools>button .t{font-size:13px;line-height:1;}
+#topTools>button svg.ic{width:15px;height:15px;flex:none;}
+#topTools>button:active{transform:scale(.94);}
+#themeBtn{width:31px;padding:0!important;}
+#themeBtn svg.ic{width:16px;height:16px;}
+@media(min-width:768px){
+  #topTools{top:50%;transform:translateY(-50%);right:16px;gap:9px;}
+  #topTools>button{height:35px;padding:0 13px;font-size:13.5px;border-radius:18px;}
+  #topTools>button .t{font-size:13.5px;} #topTools>button svg.ic{width:17px;height:17px;}
+  #themeBtn{width:35px;}
+}
+@media(max-width:380px){ #topTools>button .t{display:none;} #topTools>button{padding:0 8px;} }
+/* 标题让位 */
+.app-title{max-width:calc(100% - 170px)!important;}
+@media(min-width:768px){.app-title{max-width:calc(100% - 260px)!important;}}
+/* 单词行：词 + 右侧喇叭 */
+.word{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+
+/* ==== v11 icon fix ==== */
+
+/* ==== v11 图标：描边式，类名 ic / icon 双覆盖 ==== */
+svg.ic,svg.icon{fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;}
+svg.ic [fill="currentColor"],svg.icon [fill="currentColor"]{fill:currentColor;stroke:none;}
+/* 兜底：任何 svg 都不允许被容器规则填成实心黑块 */
+button svg,button svg path,.btn svg,.tab svg,.nv svg,.spk-btn svg,.fab svg,.seg svg{fill:none;}
+button svg [fill="currentColor"]{fill:currentColor;stroke:none;}
+/* 标题区 */
+.hero-title .ic,.brand .ic{width:1em;height:1em;vertical-align:-.08em;}
+/* 单词卡喇叭 */
+.word-spk{display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);
+  border:1.5px solid #CFE9E3;color:#0f7c74;cursor:pointer;padding:0;
+  box-shadow:0 2px 6px rgba(15,76,92,.10);-webkit-tap-highlight-color:transparent;}
+.word-spk:active{transform:scale(.9);}
+.word-spk svg.ic{width:19px;height:19px;}
+@media(min-width:768px){.word-spk{width:38px;height:38px;}.word-spk svg.ic{width:23px;height:23px;}}
+/* 评级按钮图标 */
+.actions .ic-btn{width:22px;height:22px;display:block;margin:0 auto 4px;}
+@media(min-width:768px){.actions .ic-btn{width:26px;height:26px;}}
+.actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+/* 顶栏工具组 */
+#topTools{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;
+  display:flex;flex-direction:row;align-items:center;gap:8px;z-index:60;}
+#topTools>button{display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:31px;padding:0 11px;border-radius:16px;white-space:nowrap;
+  font-size:13px;line-height:1;background:rgba(255,255,255,.92);
+  border:1.5px solid #CFE9E3;color:#0f4c5c;cursor:pointer;}
+#topTools>button .t{font-size:13px;line-height:1;}
+#topTools>button svg.ic{width:15px;height:15px;}
+#topTools>button:active{transform:scale(.94);}
+#themeBtn{width:31px;padding:0!important;}
+#themeBtn svg.ic{width:16px;height:16px;}
+@media(min-width:768px){
+  #topTools{top:50%;transform:translateY(-50%);right:16px;gap:9px;}
+  #topTools>button{height:35px;padding:0 13px;font-size:13.5px;border-radius:18px;}
+  #topTools>button .t{font-size:13.5px;}
+  #topTools>button svg.ic{width:17px;height:17px;}
+  #themeBtn{width:35px;}
+}
+/* 标题不被顶栏压住、不竖排 */
+.hero-title,.brand,header h1{white-space:nowrap;padding-right:150px;}
+@media(min-width:768px){.hero-title,.brand,header h1{padding-right:250px;}}

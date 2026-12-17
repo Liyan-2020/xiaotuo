@@ -1,5 +1,5 @@
 /* 小托词汇 离线缓存 */
-var CACHE = 'xiaotuo-vocab-v7';
+var CACHE = 'xiaotuo-vocab-v11';
 var ASSETS = ['./', './index.html', './kids.css','./themes.css','./themes.js', './manifest.webmanifest', './icon.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
