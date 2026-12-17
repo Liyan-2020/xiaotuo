@@ -1949,10 +1949,11 @@ html body .actions button{font-size:18px !important;padding:17px 8px !important;
   function clickReal(v){
     /* v32: 真人/机器 只控制真人录音开关，不再污染 TTS.mode */
     try{
+      /* v34: AUDIO 真实接口只有 setOn/isOn/stop/unlock/play，没有 toggle/set/switch */
       if(window.AUDIO){
-        if(typeof AUDIO.toggle==='function') AUDIO.toggle(v);
-        else if(typeof AUDIO.set==='function') AUDIO.set(v);
-        else if(typeof AUDIO.switch==='function') AUDIO.switch(v);
+        if(typeof AUDIO.setOn==='function') AUDIO.setOn(v);
+        if(v){ if(AUDIO.unlock) AUDIO.unlock(); if(AUDIO.play) AUDIO.play('hello',1); }
+        else { if(AUDIO.stop) AUDIO.stop(); TTS.unlock(); TTS.say('hello',0.85); }
       }
     }catch(e){}
     try{ ls(RM, v?'1':'0'); }catch(e){}
@@ -1964,7 +1965,7 @@ html body .actions button{font-size:18px !important;padding:17px 8px !important;
     try{ ls(VM,m); }catch(e){}
     try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(m); }catch(e){}
     try{ ls(RM,'0'); }catch(e){}          /* 选英/美音即回到机器发音 */
-    try{ if(window.AUDIO&&AUDIO.set) AUDIO.set(false); }catch(e){}
+    try{ if(window.AUDIO){ if(AUDIO.setOn) AUDIO.setOn(false); if(AUDIO.stop) AUDIO.stop(); } }catch(e){}
     paint();
   }
   function bind(){
