@@ -385,15 +385,62 @@ html[data-theme="candy"] body{
 /* 有主题按钮时，标题留出让位，避免文字被按钮压住 */
 header{padding-right:56px}
 </style>
+
+<style id="v28fix">
+/* v28: 声音切换按钮改为纯文字胶囊（女声/男声/英音/美音），不用图标 */
+html body button#realBtn,html body button#voiceBtn{position:absolute !important;top:50% !important;transform:translateY(-50%) !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  width:auto !important;height:auto !important;min-width:0 !important;max-width:none !important;
+  min-height:0 !important;max-height:none !important;
+  padding:5px 10px !important;margin:0 !important;border-radius:999px !important;
+  overflow:visible !important;box-sizing:border-box !important;
+  font-size:12px !important;line-height:1.2 !important;letter-spacing:.5px;
+  font-weight:600 !important;white-space:nowrap !important;
+  border:1.5px solid rgba(255,255,255,.6) !important;background:rgba(255,255,255,.28) !important;
+  color:inherit !important;cursor:pointer !important;
+  -webkit-tap-highlight-color:transparent !important;touch-action:manipulation !important;}
+html body button#voiceBtn{right:10px !important;left:auto !important;}
+html body button#realBtn{right:auto !important;left:10px !important;}
+/* v28: 已移除低优先级的 span 规则（曾覆盖 span.v28t 导致文字宽高为 0） */
+html body button#realBtn,html body button#voiceBtn{text-indent:0 !important;font-size:13px !important;}
+html body button#realBtn > :not(svg),html body button#voiceBtn > :not(svg){display:inline !important;}
+/* 隐藏按钮内所有 svg（不再用图标） */
+html body button#realBtn svg,html body button#voiceBtn svg,html body button#realBtn svg.ic,html body button#voiceBtn svg.ic{display:none !important;width:0 !important;height:0 !important;visibility:hidden !important;}
+/* v28: 文字节点必须显示，且不被 v26 的鸭子通配符 [class*=duck] 等误伤 */
+html body button#realBtn span.v28t,html body button#voiceBtn span.v28t{
+  display:inline !important;visibility:visible !important;opacity:1 !important;
+  position:static !important;left:auto !important;pointer-events:auto !important;
+  width:auto !important;height:auto !important;min-width:0 !important;max-width:none !important;
+  overflow:visible !important;font-size:inherit !important;line-height:1.2 !important;white-space:nowrap !important;}
+html body button#realBtn:empty,html body button#voiceBtn:empty{display:inline-flex !important;}
+#realBtn:empty::before{content:none !important;display:none !important;}
+html body button#voiceBtn:active,html body button#realBtn:active{transform:translateY(-50%) scale(.93) !important;}
+@media (min-width:768px){
+  html body button#realBtn,html body button#voiceBtn{font-size:13px !important;padding:6px 12px !important;}
+  #voiceBtn{right:16px !important;} #realBtn{left:16px !important;}
+}
+</style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.9 8 4.3 4.4 4.5v12.4c3.6-.2 5.9.4 7.6 1.7 1.7-1.3 4-1.9 7.6-1.7V4.5c-3.6-.2-5.9.4-7.6 1.7Z"/><path d="M12 6.2v12.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.4 5.6 6.4 6.4-6.4 6.4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 1.9"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-dino" viewBox="0 0 24 24"><path d="M13.5 3.2c-3.6 0-6.2 2.5-6.7 5.9-2.6.5-4.3 2.4-4.3 4.8 0 1.3.5 2.4 1.4 3.2-.5 1.1-.6 2.3-.3 3.4.3-.9.9-1.6 1.7-2 .9.7 2 1.1 3.2 1.1 1.4 0 2.7-.6 3.6-1.6.5.6 1.2 1 2 1 1.2 0 2.2-.9 2.4-2.1 2.1-.4 3.7-2.2 3.7-4.3 0-1.9-1.2-3.5-2.9-4.1-.3-3.2-2.6-5.4-5.8-5.4Z"/><circle cx="9.4" cy="10" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.2" cy="10" r="1.05" fill="currentColor" stroke="none"/><path d="M8.6 13c.7.8 1.7 1.2 2.8 1.2 1 0 2-.4 2.7-1.1"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v10.2"/><path d="m8.2 10.2 3.8 3.8 3.8-3.8"/><path d="M4.6 19.4h14.8"/></symbol><symbol id="i-face_easy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 9.9h2.2M13.4 9.9h2.2"/><path d="M8.2 13.6c1 1.9 2.3 2.8 3.8 2.8s2.8-.9 3.8-2.8c.4-.7-.2-1.3-.9-.9-1 .6-1.9.9-2.9.9s-1.9-.3-2.9-.9c-.7-.4-1.3.2-.9.9Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-face_hard" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M9.2 16.1c.8-1 1.8-1.5 2.8-1.5s2 .5 2.8 1.5"/></symbol><symbol id="i-face_ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M8.8 14.6h6.4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4.4 5.6h15.2l-5.8 6.8v5.4l-3.6 1.8v-7.2L4.4 5.6Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.2s.9 2.4-.6 4.6c-1.5 2.2-3.4 3.3-3.4 6.2a6 6 0 0 0 12 0c0-2.3-1.2-3.9-2.4-5.2-.5 1-1.3 1.6-2.2 1.6 1-2.6-.3-5.7-3.4-7.2Z"/><path d="M12 14.4c-.9 0-1.6.7-1.6 1.6 0 1 .8 1.7 1.7 1.7s1.6-.7 1.6-1.6c0-1-.8-1.7-1.7-1.7Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-letters" viewBox="0 0 24 24"><path d="M3.2 17.4 6.6 7h1.8l3.4 10.4"/><path d="M4.6 13.6h5.8"/><path d="M14.4 17.4V7h2.9c2.1 0 3.5 1.2 3.5 3.1 0 1.3-.7 2.3-1.9 2.8l2.3 4.5h-2l-2-4.2h-1.8"/><path d="M17.2 9.9h-1.7v2.4h1.7c.9 0 1.4-.5 1.4-1.2s-.5-1.2-1.4-1.2Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.4Z"/><path d="M9.4 20.6v-5.8h5.2v5.8"/></symbol><symbol id="i-nav_list" viewBox="0 0 24 24"><path d="M8.6 6.4h11M8.6 12h11M8.6 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_study" viewBox="0 0 24 24"><path d="M12 5.4C10.2 4 7.9 3.4 4.6 3.6v12.2c3.3-.2 5.6.4 7.4 1.8 1.8-1.4 4.1-2 7.4-1.8V3.6c-3.3-.2-5.6.4-7.4 1.8Z"/><path d="M12 5.4v12.2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.2c-4.9 0-8.8 3.8-8.8 8.5s3.9 8.5 8.8 8.5c1.3 0 2.3-1 2.3-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.3 1-2.3 2.3-2.3h2.1c2.3 0 4.1-1.8 4.1-4.1 0-4.7-4.4-8.3-9.6-8.3Z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.1" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.3 12a8.3 8.3 0 1 1-2.6-6.1"/><path d="M20.6 4.4v4.9h-4.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5.4 4.6h11l3.2 3.2v11.6H5.4V4.6Z"/><path d="M8.6 4.6v4.8h6.2V4.6"/><path d="M8.6 19.4v-4.6h6.8v4.6"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="M15.4 9.1c.8.8 1.2 1.8 1.2 2.9s-.4 2.1-1.2 2.9"/><path d="M18.1 6.6c1.5 1.4 2.3 3.3 2.3 5.4s-.8 4-2.3 5.4"/></symbol><symbol id="i-speaker_mute" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="m15.8 9.8 4.4 4.4M20.2 9.8l-4.4 4.4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-star_fill" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.6 8.4h13.2l-2.6-2.8M19.4 15.6H6.2l2.6 2.8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 6.8h14.4"/><path d="M9.4 6.8V4.6h5.2v2.2"/><path d="M6.6 6.8l1 12.6h8.8l1-12.6"/><path d="M10.4 10.4v5.2M13.6 10.4v5.2"/></symbol><symbol id="i-turtle" viewBox="0 0 24 24"><path d="M12.6 5.4c-3.9 0-7 2.7-7 6 0 1.9 1 3.5 2.6 4.6-.3 1-1 1.9-1.9 2.4 1.3.4 2.6.2 3.7-.5.8.3 1.7.5 2.6.5 3.9 0 7-2.7 7-6s-3.1-6-7-6Z"/><path d="M12.6 8.2v3.1l2.2 1.3"/><circle cx="8.3" cy="10.6" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14.2V4"/><path d="m8.2 7.8 3.8-3.8 3.8 3.8"/><path d="M4.6 19.4h14.8"/></symbol></svg>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.9 8 4.3 4.4 4.5v12.4c3.6-.2 5.9.4 7.6 1.7 1.7-1.3 4-1.9 7.6-1.7V4.5c-3.6-.2-5.9.4-7.6 1.7Z"/><path d="M12 6.2v12.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.4 5.6 6.4 6.4-6.4 6.4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 1.9"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-dino" viewBox="0 0 24 24"><path d="M13.5 3.2c-3.6 0-6.2 2.5-6.7 5.9-2.6.5-4.3 2.4-4.3 4.8 0 1.3.5 2.4 1.4 3.2-.5 1.1-.6 2.3-.3 3.4.3-.9.9-1.6 1.7-2 .9.7 2 1.1 3.2 1.1 1.4 0 2.7-.6 3.6-1.6.5.6 1.2 1 2 1 1.2 0 2.2-.9 2.4-2.1 2.1-.4 3.7-2.2 3.7-4.3 0-1.9-1.2-3.5-2.9-4.1-.3-3.2-2.6-5.4-5.8-5.4Z"/><circle cx="9.4" cy="10" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.2" cy="10" r="1.05" fill="currentColor" stroke="none"/><path d="M8.6 13c.7.8 1.7 1.2 2.8 1.2 1 0 2-.4 2.7-1.1"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v10.2"/><path d="m8.2 10.2 3.8 3.8 3.8-3.8"/><path d="M4.6 19.4h14.8"/></symbol><symbol id="i-face_easy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 9.9h2.2M13.4 9.9h2.2"/><path d="M8.2 13.6c1 1.9 2.3 2.8 3.8 2.8s2.8-.9 3.8-2.8c.4-.7-.2-1.3-.9-.9-1 .6-1.9.9-2.9.9s-1.9-.3-2.9-.9c-.7-.4-1.3.2-.9.9Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-face_hard" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M9.2 16.1c.8-1 1.8-1.5 2.8-1.5s2 .5 2.8 1.5"/></symbol><symbol id="i-face_ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M8.8 14.6h6.4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4.4 5.6h15.2l-5.8 6.8v5.4l-3.6 1.8v-7.2L4.4 5.6Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.2s.9 2.4-.6 4.6c-1.5 2.2-3.4 3.3-3.4 6.2a6 6 0 0 0 12 0c0-2.3-1.2-3.9-2.4-5.2-.5 1-1.3 1.6-2.2 1.6 1-2.6-.3-5.7-3.4-7.2Z"/><path d="M12 14.4c-.9 0-1.6.7-1.6 1.6 0 1 .8 1.7 1.7 1.7s1.6-.7 1.6-1.6c0-1-.8-1.7-1.7-1.7Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-letters" viewBox="0 0 24 24"><path d="M3.2 17.4 6.6 7h1.8l3.4 10.4"/><path d="M4.6 13.6h5.8"/><path d="M14.4 17.4V7h2.9c2.1 0 3.5 1.2 3.5 3.1 0 1.3-.7 2.3-1.9 2.8l2.3 4.5h-2l-2-4.2h-1.8"/><path d="M17.2 9.9h-1.7v2.4h1.7c.9 0 1.4-.5 1.4-1.2s-.5-1.2-1.4-1.2Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.4Z"/><path d="M9.4 20.6v-5.8h5.2v5.8"/></symbol><symbol id="i-nav_list" viewBox="0 0 24 24"><path d="M8.6 6.4h11M8.6 12h11M8.6 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_study" viewBox="0 0 24 24"><path d="M12 5.4C10.2 4 7.9 3.4 4.6 3.6v12.2c3.3-.2 5.6.4 7.4 1.8 1.8-1.4 4.1-2 7.4-1.8V3.6c-3.3-.2-5.6.4-7.4 1.8Z"/><path d="M12 5.4v12.2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.2c-4.9 0-8.8 3.8-8.8 8.5s3.9 8.5 8.8 8.5c1.3 0 2.3-1 2.3-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.3 1-2.3 2.3-2.3h2.1c2.3 0 4.1-1.8 4.1-4.1 0-4.7-4.4-8.3-9.6-8.3Z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.1" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.3 12a8.3 8.3 0 1 1-2.6-6.1"/><path d="M20.6 4.4v4.9h-4.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5.4 4.6h11l3.2 3.2v11.6H5.4V4.6Z"/><path d="M8.6 4.6v4.8h6.2V4.6"/><path d="M8.6 19.4v-4.6h6.8v4.6"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="M15.4 9.1c.8.8 1.2 1.8 1.2 2.9s-.4 2.1-1.2 2.9"/><path d="M18.1 6.6c1.5 1.4 2.3 3.3 2.3 5.4s-.8 4-2.3 5.4"/></symbol><symbol id="_unused_removed" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="m15.8 9.8 4.4 4.4M20.2 9.8l-4.4 4.4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-star_fill" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.6 8.4h13.2l-2.6-2.8M19.4 15.6H6.2l2.6 2.8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 6.8h14.4"/><path d="M9.4 6.8V4.6h5.2v2.2"/><path d="M6.6 6.8l1 12.6h8.8l1-12.6"/><path d="M10.4 10.4v5.2M13.6 10.4v5.2"/></symbol><symbol id="i-turtle" viewBox="0 0 24 24"><path d="M12.6 5.4c-3.9 0-7 2.7-7 6 0 1.9 1 3.5 2.6 4.6-.3 1-1 1.9-1.9 2.4 1.3.4 2.6.2 3.7-.5.8.3 1.7.5 2.6.5 3.9 0 7-2.7 7-6s-3.1-6-7-6Z"/><path d="M12.6 8.2v3.1l2.2 1.3"/><circle cx="8.3" cy="10.6" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14.2V4"/><path d="m8.2 7.8 3.8-3.8 3.8 3.8"/><path d="M4.6 19.4h14.8"/></symbol></svg>
 <div class="wrap">
 <header>
   <h1><span class="logo"><svg class="ic"><use href="#i-dino"></use></svg></span>小托词汇<span class="logo"><svg class="ic"><use href="#i-star_fill"></use></svg></span></h1>
-  <button id="realBtn" title="真人发音/机器发音切换"><svg class="ic ic-btn"><use href="#i-speaker"></use></svg>真人</button>
-  <button id="voiceBtn" title="切换发音声音"><svg class="ic ic-btn"><use href="#i-speaker"></use></svg>女声</button>
-</header>
+  </header>
+<div id="soundBar2" role="group" aria-label="发音设置">
+  <span class="sb-lb">发音</span>
+  <div class="sb-seg" id="segReal">
+    <button type="button" data-real="0">机器</button>
+    <button type="button" data-real="1">真人</button>
+  </div>
+  <div class="sb-seg" id="segVoice">
+    
+    <button type="button" data-v="uk">英音</button>
+    <button type="button" data-v="us">美音</button>
+  </div>
+  <button id="realBtn" title="真人发音/机器发音切换"><span class="v28t">真人</span></button>
+  <button id="voiceBtn" title="切换发音声音"><span class="v28t">女声</span></button>
+</div>
 
 <div class="tabs" id="mainTabs">
   <div class="tab active" data-v="train"><svg class="ic ic-btn"><use href="#i-nav_study"></use></svg>今日训练</div>
@@ -971,8 +1018,19 @@ var TTS={
       for(j=0;j<vs.length;j++){ if(/en/i.test(vs[j].lang||'')) return vs[j]; }
       return vs[0];
     }
-    if(mode==='uk'){ for(j=0;j<vs.length;j++){ if(/en-GB/i.test(vs[j].lang||'')) return vs[j]; } return this.pickVoice('girl'); }
-    if(mode==='us'){ for(j=0;j<vs.length;j++){ if(/en-US/i.test(vs[j].lang||'')) return vs[j]; } return this.pickVoice('girl'); }
+    /* v33: 英音/美音 都优先女声——先在该口音内找女声，找不到再退回该口音任意音色 */
+    if(mode==='uk'||mode==='us'){
+      var L=(mode==='uk')?/en-GB/i:/en-US/i, pool=[], k;
+      for(j=0;j<vs.length;j++){ if(L.test(vs[j].lang||'')) pool.push(vs[j]); }
+      if(!pool.length) return this.pickVoice('girl');
+      for(k=0;k<this.FEMALE.length;k++){
+        for(j=0;j<pool.length;j++){
+          n=((pool[j].name||'')+' '+(pool[j].voiceURI||'')).toLowerCase();
+          if(n.indexOf(this.FEMALE[k].toLowerCase())>=0) return pool[j];
+        }
+      }
+      return pool[0];
+    }
     return vs[0];
   },
   setMode:function(m){
@@ -981,19 +1039,13 @@ var TTS={
     try{ speechSynthesis.cancel(); }catch(e){}
     this.unlock();
   },
-  LABEL:{girl:'女声',boy:'男声',uk:'英式',us:'美式'},
+  LABEL:{girl:'女声',boy:'男声',uk:'英音',us:'美音'},
   paint:function(){
     var b=document.getElementById('voiceBtn'); if(!b) return;
     var lbl=this.LABEL[this.mode]||'声音';
-    var ic=(this.mode==='boy')?'#i-target':((this.mode==='uk')?'#i-turtle':((this.mode==='us')?'#i-speaker_mute':'#i-speaker'));
-    /* v27: 每次按当前模式重建 图标+文字，保证图标不会被文字覆盖（不能用 textContent） */
-    try{ b.textContent=''; }catch(e){ b.innerHTML=''; }
-    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('class','ic ic-btn');
-    var u=document.createElementNS('http://www.w3.org/2000/svg','use');
-    u.setAttribute('href',ic); svg.appendChild(u);
-    b.appendChild(svg);
-    b.appendChild(document.createTextNode(lbl));
+    /* v28: 纯文字按钮（女声/男声/英音/美音），不用图标，孩子一眼看懂 */
+    try{ if(b.querySelector('.v28t')){ /* 保留文字节点，仅更新内容 */ } else { b.textContent=''; } }catch(e){}
+    var sp=document.createElement('span'); sp.className='v28t'; sp.textContent=lbl; b.appendChild(sp);
     b.setAttribute('data-lbl',lbl); b.setAttribute('data-mode',this.mode);
     var n=this.cur?(this.cur.name||''):'';
     b.title=n?('当前：'+n+'（点按切换）'):'点按切换声音';
@@ -1010,6 +1062,7 @@ var TTS={
       var ut=new SpeechSynthesisUtterance(' '); ut.volume=0; s2.speak(ut);
     }catch(e){}
   },
+  setVoice:function(m){ try{ this.setMode(m); }catch(e){} },
   say:function(text,rate){
     if(!('speechSynthesis' in window)){ toast&&toast('当前浏览器不支持语音'); return; }
     try{
@@ -1382,6 +1435,8 @@ get:function(word,syls){
 }
 };
 
+try{ if(typeof window!=='undefined') window.TTS=TTS; }catch(e){}
+
 /* ---------- 2. 自然拼读：字母组合 → 音素 ---------- */
 // 顺序敏感：长串在前，优先匹配
 var GRAPHEMES=[
@@ -1666,11 +1721,11 @@ header{position:relative !important;}
   display:inline-flex !important;align-items:center !important;justify-content:center !important;
   width:30px !important;height:30px !important;min-width:30px !important;max-width:30px !important;
   min-height:30px !important;max-height:30px !important;padding:0 !important;margin:0 !important;
-  border-radius:50% !important;font-size:0 !important;line-height:0 !important;overflow:hidden !important;
+  border-radius:50% !important;line-height:0 !important;overflow:hidden !important;
   box-sizing:border-box !important;background:transparent !important;}
 #voiceBtn{right:12px !important;left:auto !important;}
 #realBtn{right:46px !important;left:auto !important;}
-#realBtn span,#voiceBtn span,#realBtn .txt,#voiceBtn .txt,
+html body button#realBtn span,html body button#voiceBtn span,#realBtn .txt,#voiceBtn .txt,
 #realBtn .label,#voiceBtn .label{display:none !important;font-size:0 !important;width:0 !important;height:0 !important;overflow:hidden !important;}
 #realBtn svg,#voiceBtn svg{width:18px !important;height:18px !important;min-width:18px !important;max-width:18px !important;
   min-height:18px !important;max-height:18px !important;display:block !important;margin:0 auto !important;
@@ -1701,7 +1756,7 @@ header{position:relative !important;}
 .ph-box .ph-btn svg.ic-btn,.ph-box .ph-btn .ic{width:20px !important;height:20px !important;
   min-width:20px !important;max-width:20px !important;min-height:20px !important;max-height:20px !important;
   display:block !important;margin:0 auto !important;flex:0 0 auto !important;}
-.ph-box .ph-btn span,.ph-box .ph-btn .txt,.ph-box .ph-btn .label,
+.ph-box .ph-btn span:not(.v28t),.ph-box .ph-btn .txt,.ph-box .ph-btn .label,
 .ph-box .ph-rate,.ph-box .ph-badge{display:none !important;font-size:0 !important;width:0 !important;height:0 !important;}
 .ph-syl{display:flex !important;}
 
@@ -1754,7 +1809,7 @@ body{padding-bottom:0 !important;}
 /* v26: 左下角黄色小鸭（多种选择器兜住） */
 #duck,.duck,.float-duck,#mascot,.mascot,.duck-btn,#duckBtn,.pet,.pet-btn,#pet,
 .assist-btn,#assistBtn,.floating-btn,.floatBtn,.quick-entry,.quickEntry,
-[class*="duck" i],[id*="duck" i],[class*="mascot" i],[id*="mascot" i]{
+[class*="duck" i]:not(.v28t),[id*="duck" i]:not(.v28t),[class*="mascot" i]:not(.v28t),[id*="mascot" i]:not(.v28t){
   display:none !important;visibility:hidden !important;opacity:0 !important;
   width:0 !important;height:0 !important;overflow:hidden !important;
   pointer-events:none !important;position:absolute !important;left:-9999px !important;}
@@ -1772,16 +1827,16 @@ html,body{max-width:100%;overflow-x:hidden;}
   display:inline-flex !important;align-items:center !important;justify-content:center !important;
   width:30px !important;height:30px !important;padding:0 !important;margin:0 !important;
   border-radius:50% !important;overflow:hidden !important;box-sizing:border-box !important;
-  font-size:0 !important;line-height:0 !important;color:inherit !important;
+  line-height:0 !important;color:inherit !important;
   border:1.5px solid rgba(255,255,255,.55) !important;background:rgba(255,255,255,.22) !important;}
 #realBtn svg,#voiceBtn svg{display:block !important;width:18px !important;height:18px !important;
   min-width:18px !important;max-width:18px !important;min-height:18px !important;max-height:18px !important;
   margin:0 !important;flex:0 0 auto !important;stroke:currentColor !important;}
 /* 文字节点彻底不占空间（paint 会往按钮里塞文字节点） */
-#realBtn,#voiceBtn{font-size:0 !important;text-indent:-9999px !important;}
+#realBtn,#voiceBtn{}
 #realBtn>*:not(svg),#voiceBtn>*:not(svg){display:none !important;}
 /* 取消 v26 的 :empty 隐藏：现在按钮永远有 SVG 子节点，但双保险 */
-#realBtn:empty,#voiceBtn:empty{display:inline-flex !important;}
+html body button#realBtn:empty,html body button#voiceBtn:empty{display:inline-flex !important;}
 /* realBtn 若真的没有图标，用 ::before 补耳机 */
 #realBtn:empty::before{content:"";display:block;width:18px;height:18px;
   -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 13v-1a8 8 0 0 1 16 0v1'/><path d='M20 12v4a1.5 1.5 0 0 1-3 0v-4a1.5 1.5 0 0 1 3 0z'/><path d='M4 12v4a1.5 1.5 0 0 0 3 0v-4a1.5 1.5 0 0 0-3 0z'/></svg>") center/18px 18px no-repeat;
@@ -1803,5 +1858,131 @@ html,body{max-width:100%;overflow-x:hidden;}
 /* 点击反馈 */
 #realBtn:active,#voiceBtn:active{transform:translateY(-50%) scale(.9) !important;}
 </style>
+
+<style id="v30Bar">
+/* ===== v30: 声音工具条（移出标题栏）+ 选中态高亮 + 去掉翻转按钮 ===== */
+/* 旧的两枚胶囊彻底移出标题栏，不占位置 */
+html body button#realBtn,html body button#voiceBtn{
+  position:absolute !important;left:-9999px !important;top:-9999px !important;
+  width:0 !important;height:0 !important;overflow:hidden !important;opacity:0 !important;
+  pointer-events:none !important;visibility:hidden !important;margin:0 !important;padding:0 !important;
+}
+/* 标题不再需要给按钮让位 */
+html body header{padding-right:0 !important;padding-left:0 !important;}
+/* --- 工具条本体 --- */
+html #soundBar2{
+  position:static !important;display:flex !important;align-items:center !important;
+  justify-content:center !important;flex-wrap:wrap !important;gap:8px !important;
+  width:100% !important;max-width:560px !important;margin:0 auto 14px !important;padding:8px 10px !important;
+  background:rgba(255,255,255,.72) !important;border:2px solid var(--line) !important;border-radius:18px !important;
+  box-shadow:0 3px 0 rgba(14,77,107,.06) !important;visibility:visible !important;opacity:1 !important;
+  pointer-events:auto !important;height:auto !important;
+}
+html #soundBar2 .sb-lb{font-size:12px !important;font-weight:800 !important;color:var(--gray) !important;
+  letter-spacing:1px !important;flex:0 0 auto !important;margin-right:2px !important;}
+html #soundBar2 .sb-seg{display:inline-flex !important;align-items:center !important;gap:4px !important;
+  padding:3px !important;background:#EEF5F9 !important;border-radius:14px !important;flex:0 0 auto !important;}
+html #soundBar2 .sb-seg button{
+  font-family:inherit !important;font-size:14px !important;font-weight:700 !important;line-height:1 !important;
+  padding:8px 13px !important;border-radius:11px !important;border:1.5px solid transparent !important;
+  background:transparent !important;color:var(--gray) !important;cursor:pointer !important;
+  white-space:nowrap !important;transition:background .16s,color .16s,box-shadow .16s !important;
+  -webkit-tap-highlight-color:transparent !important;touch-action:manipulation !important;
+  min-width:44px !important;min-height:34px !important;
+}
+html #soundBar2 .sb-seg button:active{transform:scale(.94);}
+/* 选中态：实心深青 + 白字 + 加粗 + 外发光，一眼看清 */
+html #soundBar2 .sb-seg button.on{
+  background:#0E7C86 !important;color:#fff !important;font-weight:800 !important;
+  border-color:#0B5F68 !important;box-shadow:0 2px 5px rgba(11,95,104,.32),0 0 0 2px rgba(14,124,134,.22) !important;
+}
+html #soundBar2 .sb-seg button.on::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:#fff;margin-left:5px;vertical-align:middle;}
+@media(min-width:768px){
+  html #soundBar2{gap:10px !important;padding:9px 12px !important;max-width:640px !important;}
+  html #soundBar2 .sb-seg button{font-size:15px !important;padding:9px 16px !important;min-height:38px !important;}
+}
+/* 三个菜单选中态加强 */
+html body .tabs .tab.active{background:#0E7C86 !important;color:#fff !important;border-color:#0B5F68 !important;
+  font-weight:800 !important;box-shadow:0 3px 0 #0B5F68,0 0 0 2px rgba(14,124,134,.22) !important;}
+html body .tabs .tab{transition:background .18s,color .18s,box-shadow .18s !important;}
+/* 去掉评级区中间的「翻转」：点卡片即可翻面 */
+html body .actions button.flip,html body .actions .flip,html body button.flipBtn,html body .flipRow{
+  display:none !important;height:0 !important;min-height:0 !important;max-height:0 !important;
+  overflow:hidden !important;margin:0 !important;padding:0 !important;border:0 !important;visibility:hidden !important;}
+html body .actions{grid-template-columns:1fr 1fr !important;}
+html body .actions button{font-size:18px !important;padding:17px 8px !important;}
+</style>
+
+<script>
+/* v30: 声音工具条逻辑（选中态可见）+ 同步旧按钮 + 移除翻转 */
+(function(){
+  var RM='xt_voice_real', VM='xt_voice_mode';
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
+  function isReal(){ try{ return !!(window.AUDIO&&AUDIO.isOn()); }catch(e){ return ls(RM)==='1'; } }
+  function curMode(){ try{ var m=(window.TTS&&TTS.mode); if(m==='girl'||m==='boy'||m==='real'||m==='machine') m='uk'; if(m) return m; }catch(e){} var o=ls(VM); if(o==='girl'||o==='boy') o='uk'; return o||'uk'; }
+  function paint(){
+    try{
+      var real=isReal(), m=curMode();
+      /* 分段控件高亮 */
+      document.querySelectorAll('#segReal button').forEach(function(b){
+        b.classList.toggle('on', (b.getAttribute('data-real')==='1')===real);
+        b.setAttribute('aria-pressed', ((b.getAttribute('data-real')==='1')===real)?'true':'false');
+      });
+      document.querySelectorAll('#segVoice button').forEach(function(b){
+        var on=b.getAttribute('data-v')===m;
+        b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      /* 同步隐藏的旧按钮，保持原逻辑可用 */
+      var rb=document.getElementById('realBtn'), vb=document.getElementById('voiceBtn');
+      if(rb){ var t=real?'真人':'机器', sp=rb.querySelector('span.v28t');
+        if(sp){ if(sp.textContent!==t) sp.textContent=t; }
+        else { rb.textContent=''; var n=document.createElement('span'); n.className='v28t'; n.textContent=t; rb.appendChild(n); }
+        rb.classList.toggle('on',real); }
+      if(vb){ var map={girl:'女声',boy:'男声',uk:'英音',us:'美音'}, lb=map[m]||'女声', s2=vb.querySelector('span.v28t');
+        if(s2&&s2.textContent!==lb) s2.textContent=lb;
+        vb.setAttribute('data-mode',m); vb.classList.toggle('sel',true); }
+      document.querySelectorAll('.actions .flip,.actions button.flip,.flipBtn,.flipRow')
+        .forEach(function(e){ e.style.display='none'; });
+    }catch(e){}
+  }
+  function clickReal(v){
+    /* v32: 真人/机器 只控制真人录音开关，不再污染 TTS.mode */
+    try{
+      if(window.AUDIO){
+        if(typeof AUDIO.toggle==='function') AUDIO.toggle(v);
+        else if(typeof AUDIO.set==='function') AUDIO.set(v);
+        else if(typeof AUDIO.switch==='function') AUDIO.switch(v);
+      }
+    }catch(e){}
+    try{ ls(RM, v?'1':'0'); }catch(e){}
+    paint();
+  }
+  function clickVoice(m){
+    /* v32: 单一数据源——直接驱动 TTS，不再间接点击旧按钮 */
+    if(m!=='uk'&&m!=='us') m='uk';
+    try{ ls(VM,m); }catch(e){}
+    try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(m); }catch(e){}
+    try{ ls(RM,'0'); }catch(e){}          /* 选英/美音即回到机器发音 */
+    try{ if(window.AUDIO&&AUDIO.set) AUDIO.set(false); }catch(e){}
+    paint();
+  }
+  function bind(){
+    document.querySelectorAll('#segReal button').forEach(function(b){
+      b.onclick=function(e){ e.stopPropagation(); e.preventDefault(); clickReal(b.getAttribute('data-real')==='1'); };
+    });
+    document.querySelectorAll('#segVoice button').forEach(function(b){
+      b.onclick=function(e){ e.stopPropagation(); e.preventDefault(); clickVoice(b.getAttribute('data-v')); };
+    });
+  }
+  var t1,t2;
+  function sch(){ clearTimeout(t1); clearTimeout(t2); t1=setTimeout(function(){bind();paint();},0); t2=setTimeout(paint,300); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sch); else sch();
+  try{ new MutationObserver(sch).observe(document.body,{subtree:true,childList:true,attributes:true,
+    attributeFilter:['class','data-mode']}); }catch(e){}
+  document.addEventListener('click',function(){ setTimeout(paint,150); setTimeout(paint,450); },true);
+  window.V30PAINT=paint;
+})();
+</script>
 </body>
 </html>
