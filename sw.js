@@ -1,5 +1,5 @@
 /* 小托词汇 Service Worker —— 缓存版本号每次发新版改一次 */
-const CACHE = 'xiaotuo-v78';
+const CACHE = 'xiaotuo-v203';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.png', './icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();

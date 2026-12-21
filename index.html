@@ -478,6 +478,38 @@ body,#app,.wrap,.page,#v-train{padding-bottom:0 !important;}
 /* 发音分段条：保持在导航上方（与用户截图一致） */
 #soundBar2{display:flex !important;visibility:visible !important;}
 </style>
+<style>
+/* v201: 旧版设置条已并入齿轮设置面板，彻底隐藏 */
+html body #soundBar2,
+#soundBar2.sb2,#soundBar2{
+  display:none !important; visibility:hidden !important;
+  height:0 !important; max-height:0 !important; min-height:0 !important;
+  width:0 !important; overflow:hidden !important;
+  margin:0 !important; padding:0 !important; border:0 !important;
+  position:absolute !important; left:-99999px !important; top:auto !important;
+  opacity:0 !important; pointer-events:none !important;
+  clip:rect(0 0 0 0) !important;
+}
+html body #soundBar2 *{display:none !important;}
+</style>
+
+<!-- ===== v202: 隐藏右上角自建喇叭（发音模式已在齿轮设置里） ===== -->
+<style id="v202hideSpk">
+html body button#v58spkBtn,
+html body #v58spkBtn,
+html body #realBtn,
+html body button#realBtn{
+  display:none !important; visibility:hidden !important; opacity:0 !important;
+  width:0 !important; height:0 !important; min-width:0 !important; min-height:0 !important;
+  overflow:hidden !important; pointer-events:none !important; left:-9999px !important; right:auto !important;
+  position:absolute !important; margin:0 !important; padding:0 !important; border:0 !important;
+}
+html body #v58spkBtn *, html body #realBtn *{display:none !important;}
+</style>
+<style id="v203hideSpk">#v58spkBtn,#realBtn,.v58-spk{display:none!important;visibility:hidden!important;width:0!important;height:0!important;overflow:hidden!important;pointer-events:none!important;opacity:0!important;position:absolute!important;left:-9999px!important;top:-9999px!important}</style>
+<script>(function(){function kill(){document.querySelectorAll('#v58spkBtn,#realBtn,.v58-spk').forEach(function(e){e.style.display='none';e.style.visibility='hidden';try{e.remove()}catch(_){}})}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kill);kill();
+setInterval(kill,500);setTimeout(kill,1500);setTimeout(kill,3000);})();</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.9 8 4.3 4.4 4.5v12.4c3.6-.2 5.9.4 7.6 1.7 1.7-1.3 4-1.9 7.6-1.7V4.5c-3.6-.2-5.9.4-7.6 1.7Z"/><path d="M12 6.2v12.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.4 5.6 6.4 6.4-6.4 6.4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 1.9"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-dino" viewBox="0 0 24 24"><path d="M13.5 3.2c-3.6 0-6.2 2.5-6.7 5.9-2.6.5-4.3 2.4-4.3 4.8 0 1.3.5 2.4 1.4 3.2-.5 1.1-.6 2.3-.3 3.4.3-.9.9-1.6 1.7-2 .9.7 2 1.1 3.2 1.1 1.4 0 2.7-.6 3.6-1.6.5.6 1.2 1 2 1 1.2 0 2.2-.9 2.4-2.1 2.1-.4 3.7-2.2 3.7-4.3 0-1.9-1.2-3.5-2.9-4.1-.3-3.2-2.6-5.4-5.8-5.4Z"/><circle cx="9.4" cy="10" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.2" cy="10" r="1.05" fill="currentColor" stroke="none"/><path d="M8.6 13c.7.8 1.7 1.2 2.8 1.2 1 0 2-.4 2.7-1.1"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v10.2"/><path d="m8.2 10.2 3.8 3.8 3.8-3.8"/><path d="M4.6 19.4h14.8"/></symbol><symbol id="i-face_easy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 9.9h2.2M13.4 9.9h2.2"/><path d="M8.2 13.6c1 1.9 2.3 2.8 3.8 2.8s2.8-.9 3.8-2.8c.4-.7-.2-1.3-.9-.9-1 .6-1.9.9-2.9.9s-1.9-.3-2.9-.9c-.7-.4-1.3.2-.9.9Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-face_hard" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M9.2 16.1c.8-1 1.8-1.5 2.8-1.5s2 .5 2.8 1.5"/></symbol><symbol id="i-face_ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M8.8 14.6h6.4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4.4 5.6h15.2l-5.8 6.8v5.4l-3.6 1.8v-7.2L4.4 5.6Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.2s.9 2.4-.6 4.6c-1.5 2.2-3.4 3.3-3.4 6.2a6 6 0 0 0 12 0c0-2.3-1.2-3.9-2.4-5.2-.5 1-1.3 1.6-2.2 1.6 1-2.6-.3-5.7-3.4-7.2Z"/><path d="M12 14.4c-.9 0-1.6.7-1.6 1.6 0 1 .8 1.7 1.7 1.7s1.6-.7 1.6-1.6c0-1-.8-1.7-1.7-1.7Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-letters" viewBox="0 0 24 24"><path d="M3.2 17.4 6.6 7h1.8l3.4 10.4"/><path d="M4.6 13.6h5.8"/><path d="M14.4 17.4V7h2.9c2.1 0 3.5 1.2 3.5 3.1 0 1.3-.7 2.3-1.9 2.8l2.3 4.5h-2l-2-4.2h-1.8"/><path d="M17.2 9.9h-1.7v2.4h1.7c.9 0 1.4-.5 1.4-1.2s-.5-1.2-1.4-1.2Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.4Z"/><path d="M9.4 20.6v-5.8h5.2v5.8"/></symbol><symbol id="i-nav_list" viewBox="0 0 24 24"><path d="M8.6 6.4h11M8.6 12h11M8.6 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_study" viewBox="0 0 24 24"><path d="M12 5.4C10.2 4 7.9 3.4 4.6 3.6v12.2c3.3-.2 5.6.4 7.4 1.8 1.8-1.4 4.1-2 7.4-1.8V3.6c-3.3-.2-5.6.4-7.4 1.8Z"/><path d="M12 5.4v12.2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.2c-4.9 0-8.8 3.8-8.8 8.5s3.9 8.5 8.8 8.5c1.3 0 2.3-1 2.3-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.3 1-2.3 2.3-2.3h2.1c2.3 0 4.1-1.8 4.1-4.1 0-4.7-4.4-8.3-9.6-8.3Z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.1" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.3 12a8.3 8.3 0 1 1-2.6-6.1"/><path d="M20.6 4.4v4.9h-4.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5.4 4.6h11l3.2 3.2v11.6H5.4V4.6Z"/><path d="M8.6 4.6v4.8h6.2V4.6"/><path d="M8.6 19.4v-4.6h6.8v4.6"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="M15.4 9.1c.8.8 1.2 1.8 1.2 2.9s-.4 2.1-1.2 2.9"/><path d="M18.1 6.6c1.5 1.4 2.3 3.3 2.3 5.4s-.8 4-2.3 5.4"/></symbol><symbol id="_unused_removed" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="m15.8 9.8 4.4 4.4M20.2 9.8l-4.4 4.4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-star_fill" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.6 8.4h13.2l-2.6-2.8M19.4 15.6H6.2l2.6 2.8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 6.8h14.4"/><path d="M9.4 6.8V4.6h5.2v2.2"/><path d="M6.6 6.8l1 12.6h8.8l1-12.6"/><path d="M10.4 10.4v5.2M13.6 10.4v5.2"/></symbol><symbol id="i-turtle" viewBox="0 0 24 24"><path d="M12.6 5.4c-3.9 0-7 2.7-7 6 0 1.9 1 3.5 2.6 4.6-.3 1-1 1.9-1.9 2.4 1.3.4 2.6.2 3.7-.5.8.3 1.7.5 2.6.5 3.9 0 7-2.7 7-6s-3.1-6-7-6Z"/><path d="M12.6 8.2v3.1l2.2 1.3"/><circle cx="8.3" cy="10.6" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14.2V4"/><path d="m8.2 7.8 3.8-3.8 3.8 3.8"/><path d="M4.6 19.4h14.8"/></symbol></svg>
@@ -2830,5 +2862,267 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='stageSel')set
 setInterval(applyStageLock,1500);setTimeout(applyStageLock,100);
 </script>
 
+
+<script>
+/* ============================================================
+   v200 设置面板 —— 干净重写，不依赖任何历史节点、不拦截任何事件
+   底版：v78（script 10/10 平衡，原生 setRepeat/setAuto/isReal 可用）
+   原则：只用 addEventListener，不改 stopPropagation，不双写存储
+   ============================================================ */
+(function () {
+  var TAG = 'v200';
+  if (window.__v200) return; window.__v200 = 1;
+
+  var RKEY = 'xiaotuo_repeat_v1', AKEY = 'xiaotuo_autoplay_v1',
+      TKEY = 'xiaotuo_theme',     OKEY = 'xt_voice_real',
+      KKEY = 'xiaotuo_rate_v1';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+
+  /* ---- 读：优先用页面原生函数，读不到才自己取 ---- */
+  function getRep()  { try { if (typeof getRepeat === 'function') return getRepeat(); } catch (e) {}
+                       var v = parseInt(lsGet(RKEY), 10); return (v >= 1 && v <= 5) ? v : 3; }
+  function getAut()  { try { if (typeof getAuto === 'function') return !!getAuto(); } catch (e) {}
+                       var v = lsGet(AKEY); return v === null ? true : v === '1'; }
+  function getRea()  { try { if (typeof isReal === 'function') return !!isReal(); } catch (e) {}
+                       try { if (window.AUDIO && AUDIO.isOn) return !!AUDIO.isOn(); } catch (e) {}
+                       var v = lsGet(OKEY); return v === null ? false : v === '1'; }
+  /* ---- 写：优先用页面原生函数 ---- */
+  function putRep(n) { try { if (typeof setRepeat === 'function') setRepeat(n); else lsSet(RKEY, n); } catch (e) { lsSet(RKEY, n); } }
+  function putAut(b) { try { if (typeof setAuto === 'function') setAuto(b); else lsSet(AKEY, b ? 1 : 0); } catch (e) { lsSet(AKEY, b ? 1 : 0); } }
+  function putRea(b) {
+    try { if (typeof clickReal === 'function') { clickReal(b); return; } } catch (e) {}
+    try { if (window.AUDIO && AUDIO.setOn) { AUDIO.setOn(b); return; } } catch (e) {}
+    lsSet(OKEY, b ? 1 : 0);
+  }
+
+  var THEMES = [
+    { id: 'ocean',  name: '海洋', c: '#3b82f6' },
+    { id: 'space',  name: '太空', c: '#7c3aed' },
+    { id: 'forest', name: '森林', c: '#16a34a' },
+    { id: 'candy',  name: '糖果', c: '#ec4899' }
+  ];
+  function getTheme() { return lsGet(TKEY) || 'ocean'; }
+  function putTheme(id) {
+    lsSet(TKEY, id);
+    try { if (typeof window.setTheme === 'function') { window.setTheme(id); return; } } catch (e) {}
+    try { document.documentElement.setAttribute('data-theme', id); } catch (e) {}
+    try { document.body.setAttribute('data-theme', id); } catch (e) {}
+  }
+  function getRate() { var v = parseFloat(lsGet(KKEY)); return (v >= 0.5 && v <= 1.2) ? v : 0.8; }
+
+  /* ---------------- 样式（独立前缀，不碰历史 CSS） ---------------- */
+  var CSS = ''
+    + '#v200Btn{position:fixed;top:10px;right:10px;z-index:9999;width:38px;height:38px;border-radius:50%;'
+    + 'border:none;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.18);'
+    + 'font-size:19px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}\n'
+    + '.v200-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:9998;display:none;}\n'
+    + '.v200-mask.open{display:block;}\n'
+    + '.v200-box{position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#fff;'
+    + 'border-radius:18px 18px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));'
+    + 'max-height:78vh;overflow:auto;box-shadow:0 -4px 20px rgba(0,0,0,.18);font-size:15px;}\n'
+    + '.v200-hd{display:flex;align-items:center;justify-content:space-between;'
+    + 'font-weight:700;font-size:17px;padding-bottom:10px;border-bottom:1px solid #eef0f2;margin-bottom:12px;}\n'
+    + '.v200-x{border:none;background:none;font-size:22px;line-height:1;cursor:pointer;color:#888;padding:0 2px;}\n'
+    + '.v200-sec{margin-bottom:14px;}\n'
+    + '.v200-t{font-size:13px;color:#8a94a6;margin-bottom:7px;}\n'
+    + '.v200-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;}\n'
+    + '.v200-lb{font-size:15px;color:#333;flex:0 0 auto;}\n'
+    + '.v200-seg{display:inline-flex;border:1px solid #e2e6ea;border-radius:9px;overflow:hidden;}\n'
+    + '.v200-seg button{border:none;background:#fff;padding:7px 13px;font-size:14px;cursor:pointer;color:#555;'
+    + 'border-right:1px solid #e6e9ec;}\n'
+    + '.v200-seg button:last-child{border-right:none;}\n'
+    + '.v200-seg button.on{background:#22a06b;color:#fff;font-weight:600;}\n'
+    + '.v200-th{display:flex;gap:8px;}\n'
+    + '.v200-th button{flex:1;border:1px solid #e2e6ea;background:#fff;border-radius:9px;padding:8px 4px;'
+    + 'font-size:13px;cursor:pointer;color:#555;display:flex;align-items:center;justify-content:center;gap:5px;}\n'
+    + '.v200-th button.on{border-color:#22a06b;background:#e8f7f0;color:#15925e;font-weight:600;}\n'
+    + '.v200-dot{width:11px;height:11px;border-radius:50%;display:inline-block;}\n'
+    + '.v200-rng{display:flex;align-items:center;gap:8px;flex:1;}\n'
+    + '.v200-rng input[type=range]{flex:1;}\n'
+    + '.v200-vl{font-size:13px;color:#22a06b;min-width:38px;text-align:right;}\n'
+    + '.v200-ft{font-size:12px;color:#9aa3b0;line-height:1.6;border-top:1px solid #eef0f2;padding-top:10px;}\n'
+    + '.v200-dbg{position:fixed;left:8px;bottom:8px;z-index:10000;background:rgba(0,0,0,.85);color:#0f0;'
+    + 'font:11px/1.5 monospace;padding:7px 9px;border-radius:6px;max-width:92vw;white-space:pre-wrap;display:none;}\n';
+
+  function injectCSS() {
+    if (document.getElementById('v200css')) return;
+    var s = document.createElement('style');
+    s.id = 'v200css'; s.textContent = CSS;
+    document.head.appendChild(s);
+  }
+
+  /* ---------------- 面板 DOM ---------------- */
+  function buildPanel() {
+    if (document.getElementById('v200mask')) return;
+    var mask = document.createElement('div');
+    mask.className = 'v200-mask'; mask.id = 'v200mask';
+
+    var box = document.createElement('div');
+    box.className = 'v200-box';
+    box.innerHTML =
+      '<div class="v200-hd"><span>设置</span><button class="v200-x" type="button" data-close>×</button></div>'
+
+      + '<div class="v200-sec"><div class="v200-t">🎨 主题</div><div class="v200-th" id="v200th">'
+      + THEMES.map(function (t) {
+          return '<button type="button" data-th="' + t.id + '"><i class="v200-dot" style="background:' + t.c + '"></i>' + t.name + '</button>';
+        }).join('')
+      + '</div></div>'
+
+      + '<div class="v200-sec"><div class="v200-t">🔊 声音</div>'
+      + '<div class="v200-row"><span class="v200-lb">发音模式</span><span class="v200-seg" id="v200mode">'
+      + '<button type="button" data-m="0">机器</button><button type="button" data-m="1">真人</button>'
+      + '</span></div>'
+      + '<div class="v200-row"><span class="v200-lb">播放次数</span><span class="v200-seg" id="v200rep">'
+      + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join('')
+      + '</span></div>'
+      + '<div class="v200-row"><span class="v200-lb">自动播放</span><span class="v200-seg" id="v200auto">'
+      + '<button type="button" data-a="1">开</button><button type="button" data-a="0">关</button>'
+      + '</span></div>'
+      + '<div class="v200-row"><span class="v200-lb">朗读语速</span><span class="v200-rng">'
+      + '<input type="range" id="v200rate" min="50" max="120" step="5" value="80"><span class="v200-vl" id="v200rv">80%</span>'
+      + '</span></div>'
+      + '</div>'
+
+      + '<div class="v200-ft">自动播放：换到新词自动朗读<br>语速只影响机器发音，慢速跟读不受影响</div>';
+
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+
+    /* 打开 / 关闭 */
+    function open() { mask.classList.add('open'); paint(); }
+    function close() { mask.classList.remove('open'); }
+    window.__v200Open = open;
+    box.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) close();
+    });
+    mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+
+    /* ---- 重绘高亮：直接从真实状态读，不缓存 ---- */
+    function paint() {
+      var rep = getRep(), aut = getAut(), rea = getRea(), th = getTheme();
+      box.querySelectorAll('#v200rep button').forEach(function (b) {
+        b.classList.toggle('on', parseInt(b.dataset.n, 10) === rep);
+      });
+      box.querySelectorAll('#v200auto button').forEach(function (b) {
+        b.classList.toggle('on', (b.dataset.a === '1') === aut);
+      });
+      box.querySelectorAll('#v200mode button').forEach(function (b) {
+        b.classList.toggle('on', (b.dataset.m === '1') === rea);
+      });
+      box.querySelectorAll('#v200th button').forEach(function (b) {
+        b.classList.toggle('on', b.dataset.th === th);
+      });
+      var r = getRate();
+      var rg = box.querySelector('#v200rate');
+      if (rg && document.activeElement !== rg) rg.value = Math.round(r * 100);
+      var vl = box.querySelector('#v200rv'); if (vl) vl.textContent = Math.round(r * 100) + '%';
+    }
+    window.__v200Paint = paint;
+
+    /* ---- 点击：直接绑在容器上，只做「写值 → 重绘」，不拦事件 ---- */
+    box.querySelector('#v200rep').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !b.dataset.n) return;
+      putRep(parseInt(b.dataset.n, 10)); paint();
+      try { if (typeof toast === 'function') toast('单词播放' + b.dataset.n + '遍'); } catch (_) {}
+    });
+    box.querySelector('#v200auto').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !b.dataset.a) return;
+      putAut(b.dataset.a === '1'); paint();
+    });
+    box.querySelector('#v200mode').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !b.dataset.m) return;
+      putRea(b.dataset.m === '1'); paint();
+    });
+    box.querySelector('#v200th').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !b.dataset.th) return;
+      putTheme(b.dataset.th); paint();
+    });
+    var rg = box.querySelector('#v200rate');
+    rg.addEventListener('input', function () {
+      lsSet(KKEY, (parseInt(rg.value, 10) / 100).toFixed(2));
+      box.querySelector('#v200rv').textContent = rg.value + '%';
+    });
+    rg.addEventListener('change', function () {
+      try {
+        if (typeof queue !== 'undefined' && queue[qi]) {
+          var w = queue[qi].w;
+          if (typeof speak === 'function') speak(w);
+          else if (typeof autoPlayWord === 'function') autoPlayWord(w);
+        }
+      } catch (_) {}
+    });
+
+    /* 面板开着时，同步历史控件带来的变化 */
+    setInterval(function () { if (mask.classList.contains('open')) paint(); }, 600);
+  }
+
+  /* ---------------- 齿轮 ---------------- */
+  function buildBtn() {
+    if (document.getElementById('v200Btn')) return;
+    var b = document.createElement('button');
+    b.id = 'v200Btn'; b.type = 'button'; b.textContent = '⚙';
+    b.setAttribute('aria-label', '设置');
+    b.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      injectCSS(); buildPanel();
+      try { window.__v200Open(); } catch (_) {}
+    });
+    document.body.appendChild(b);
+  }
+
+  /* 连点齿轮 5 次：诊断条 */
+  var taps = 0, lastTap = 0, dbg = null;
+  function diag() {
+    if (!dbg) {
+      dbg = document.createElement('div'); dbg.className = 'v200-dbg';
+      document.body.appendChild(dbg);
+      dbg.addEventListener('click', function () { dbg.style.display = 'none'; });
+    }
+    dbg.style.display = 'block';
+    dbg.textContent = [TAG
+      , 'repeat=' + lsGet(RKEY) + ' (fn:' + (typeof getRepeat) + ')'
+      , 'auto=' + lsGet(AKEY) + ' (fn:' + (typeof getAuto) + ')'
+      , 'real=' + lsGet(OKEY) + ' AUDIO=' + (window.AUDIO ? 'y' : 'n') + ' clickReal=' + (typeof clickReal)
+      , 'theme=' + lsGet(TKEY) + ' rate=' + lsGet(KKEY)
+      , 'panel=' + (document.getElementById('v200mask') || {}).className
+    ].join('\n');
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target;
+    if (b && b.id === 'v200Btn') {
+      var t = Date.now();
+      taps = (t - lastTap < 900) ? taps + 1 : 1;
+      lastTap = t;
+      if (taps >= 5) { taps = 0; diag(); }
+    }
+  }, true);
+
+  function init() { injectCSS(); buildBtn(); buildPanel(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* ============ v202 阶段选择器：默认显示「当前学习阶段」 ============
+   规则：进来就显示正在学的那一阶段（首次=阶段1），不再固定显示「全部阶段」。
+   选择会记住；下拉里仍可随时切回「全部阶段」。 */
+(function(){
+  var KEY='xiaotuo_scopeui_v1'; /*v203，避免与 3108 行同名键冲突*/
+  function cur(){ try{ var v=parseInt(localStorage.getItem('xiaotuo_stage_v1'),10); if(v>=0&&v<=4) return String(v); }catch(e){} return '0'; }
+  function saved(){ try{ var v=localStorage.getItem(KEY); if(v==='all'||(v>='0'&&v<='4')) return v; }catch(e){} return null; }
+  function apply(){
+    var sel=document.getElementById('stageSel'); if(!sel||sel._v202) return; sel._v202=1;
+    var v=saved(); if(v===null) v=cur(); if(v==='all'&&!sessionStorage.getItem('v202userc')) v=cur();
+    if([].some.call(sel.options,function(o){return o.value===v;})) sel.value=v;
+    try{ localStorage.setItem(KEY,sel.value); }catch(e){}
+    sel.addEventListener('change',function(){ try{ localStorage.setItem(KEY,sel.value); sessionStorage.setItem('v202userc','1'); localStorage.setItem('xiaotuo_stage_v1',sel.value==='all'?(localStorage.getItem('xiaotuo_stage_v1')||'0'):sel.value); }catch(e){} });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply); else apply();
+  document.addEventListener('DOMContentLoaded',apply);
+  [50,300,800,1500,2500].forEach(function(t){setTimeout(apply,t);});
+})();
+</script>
 </body>
 </html>
