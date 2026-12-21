@@ -1566,21 +1566,21 @@ var AUDIO={
   saveIdx:function(){ try{ localStorage.setItem('xiaotuo_audio_idx',JSON.stringify(this.cache)); }catch(e){} },
   /* ---- 播放：真人优先，失败回落 TTS ---- */
   play:function(word,rate,onEnd){
-    if(!this.on){ TTS.say(word,rate||1); onEnd&&onEnd(); return false; }
+    if(!this.on){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); return false; }
     var self=this, el=this.playing;
     this.stop();
     this.resolve(word,function(url){
-      if(!url){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); return; }
+      if(!url){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); return; }
       try{
         var a=new Audio(url);
-        a.playbackRate=Math.max(0.4,Math.min(1.4,rate||1));
+        a.playbackRate=Math.max(0.4,Math.min(1.4,(window.__v204Rate?window.__v204Rate():(rate||1))));
         a.preservesPitch=true;
         try{ a.audioCtx; }catch(e){}
         a.onended=function(){ self.playing=null; onEnd&&onEnd(); };
-        a.onerror=function(){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); };
+        a.onerror=function(){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); };
         self.playing=a;
-        var p=a.play(); if(p&&p.catch) p.catch(function(){ try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(self.acc); }catch(e){} TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); });
-      }catch(e){ TTS.say(word,(rate||1)*0.85); onEnd&&onEnd(); }
+        var p=a.play(); if(p&&p.catch) p.catch(function(){ try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(self.acc); }catch(e){} TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); });
+      }catch(e){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); }
     });
     return true;
   },
@@ -1653,7 +1653,7 @@ function playWordRepeat(word,rate){
     var useTTS=true;
     try{ useTTS=!(window.AUDIO&&AUDIO.isOn()); }catch(e){}
     try{
-      if(useTTS){ PH.TTS.unlock(); PH.TTS.say(word,rate||0.85); }
+      if(useTTS){ PH.TTS.unlock(); PH.TTS.say(word,rate||(window.__v204Rate?window.__v204Rate():0.85)); }
       else { AUDIO.unlock(); AUDIO.play(word,rate,function(){ if(my===__repRun) later(); }); }
       if(useTTS) later();
     }catch(e){}
@@ -3122,6 +3122,85 @@ setInterval(applyStageLock,1500);setTimeout(applyStageLock,100);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply); else apply();
   document.addEventListener('DOMContentLoaded',apply);
   [50,300,800,1500,2500].forEach(function(t){setTimeout(apply,t);});
+})();
+</script>
+
+<script>
+/* ===== v204fix：语速口径统一 + 自动播放修复 + 首次播报 ===== */
+(function(){
+  var TAG='v204fix';
+  var RATE_KEY='xiaotuo_rate_v1';
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+  /* 面板滑块值(0.5~1.2, 0.8=正常) -> 实际播音速率。
+     原页面两套口径：滑块0.8 vs 播音1.0，差1.25倍；且真人发音再*0.85，导致设置不生效。
+     现统一：实际 = 滑块值 * 0.8125，即默认0.8 -> 0.65（比原先慢，符合“默认调慢”） */
+  function realRate(){
+    var v=parseFloat(lsGet(RATE_KEY));
+    if(!(v>=0.5&&v<=1.2)) v=0.8;
+    return Math.round(v*0.8125*1000)/1000;
+  }
+  window.__v204Rate=realRate;
+  function getAuto(){ var v=lsGet('xiaotuo_autoplay_v1'); if(v===null) return 1; return v==='1'?1:0; }
+
+  /* 1) 劫持所有朗读入口：页面存在两套 TTS（全局 TTS 与 PH.TTS），
+        playWordRepeat 走的是 PH.TTS。这里统一把 rate 换成面板口径。 */
+  function _wrap(obj,key){
+    try{
+      if(obj && typeof obj[key]==='function' && !obj['__v204_'+key]){
+        var orig=obj[key].bind(obj);
+        obj['__v204_'+key]=1;
+        obj[key]=function(word,rate){ return orig(word, realRate()); };
+        return 1;
+      }
+    }catch(e){}
+    return 0;
+  }
+  function hookTTS(){
+    var n=0;
+    n+=_wrap(window.TTS,'say');
+    try{ if(window.PH && PH.TTS) n+=_wrap(PH.TTS,'say'); }catch(e){}
+    return n;
+  }
+
+  /* 2) 滑块松手：立即用新语速重播当前词（原来仅在自动播放开启时才重播） */
+  function hookSlider(){
+    try{
+      var rg=document.getElementById('v200rate'); if(!rg||rg.__v204) return;
+      rg.__v204=1;
+      rg.addEventListener('change', function(){
+        try{
+          if(typeof speechSynthesis!=='undefined') speechSynthesis.cancel();
+          if(window.AUDIO&&AUDIO.stop) AUDIO.stop();
+          var w=(typeof queue!=='undefined'&&queue[qi])?queue[qi].w:null;
+          if(w && typeof playWordRepeat==='function') { try{ PH.TTS.say(String(w).toLowerCase(), realRate()); }catch(e){ playWordRepeat(String(w).toLowerCase()); } }
+        }catch(e){}
+      });
+    }catch(e){}
+  }
+
+  /* 3) 首次进入：约1.1秒后自动念第一个词 */
+  function firstPlay(){
+    if(window.__v204First) return;
+    window.__v204First=1;
+    setTimeout(function(){
+      try{
+        if(!getAuto()) return;
+        var w=(typeof queue!=='undefined'&&queue[qi])?queue[qi].w:null;
+        if(!w){
+          var c=document.getElementById('word');
+          w=c?(c.textContent||'').trim():null;
+        }
+        if(w && typeof playWordRepeat==='function') { try{ PH.TTS.say(String(w).toLowerCase(), realRate()); }catch(e){ playWordRepeat(String(w).toLowerCase()); } }
+      }catch(e){}
+    },1100);
+  }
+
+  function boot(){ hookTTS(); hookSlider(); firstPlay(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  [300,800,1500,2500].forEach(function(t){ setTimeout(function(){ hookTTS(); hookSlider(); },t); });
+  window.__v204={rate:realRate,hookTTS:hookTTS};
 })();
 </script>
 </body>
