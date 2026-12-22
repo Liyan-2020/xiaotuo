@@ -2056,6 +2056,42 @@ function phonicsOf(syl){
   return out;
 }
 
+/* ===== v206: sion/tion 等后缀按真实读音注音（上下文敏感） ===== */
+var V206_SUFFIX=[
+  ['ssion','/ʃən/'],
+  ['sion', null],
+  ['tion','/ʃən/'],
+  ['ture','/tʃə/'],
+  ['cious','/ʃəs/'],
+  ['tious','/ʃəs/']
+];
+/* sion: 前一个字母是元音 -> /ʒn/  (erosion decision vision television)
+        前一个字母是辅音 -> /ʃən/ (discussion expansion tension mansion) */
+function v206SionIPA(prev){ return (prev && 'aeiouy'.indexOf(prev)>=0) ? '/ʒn/' : '/ʃən/'; }
+function v206CountOut(out,n){ var c=0,i; for(i=0;i<out.length;i++){ c++; if(c>=n) return i+1; } return out.length; }
+function phonicsOfCtx(syl, whole){
+  var out=phonicsOf(syl);
+  try{
+    var w=String(whole||'').toLowerCase().replace(/[^a-z]/g,'');
+    var s=String(syl||'').toLowerCase().replace(/[^a-z]/g,'');
+    if(!w||!s) return out;
+    var at=w.indexOf(s); if(at<0) return out;
+    var end=at+s.length, k, g, ipa;
+    for(k=0;k<V206_SUFFIX.length;k++){
+      g=V206_SUFFIX[k][0];
+      if(s.slice(-g.length)===g){
+        ipa = (V206_SUFFIX[k][1]===null) ? v206SionIPA(w.charAt(at-1)) : V206_SUFFIX[k][1];
+        return out.slice(0, v206CountOut(out, s.length-g.length)).concat([g+ipa]);
+      }
+      if(end===w.length && g.length>s.length && w.slice(-g.length)===g){
+        ipa = (V206_SUFFIX[k][1]===null) ? v206SionIPA(w.charAt(w.length-g.length-1)) : V206_SUFFIX[k][1];
+        return [g+ipa];
+      }
+    }
+  }catch(e){}
+  return out;
+}
+
 /* ---------- 3. 音节切分（规则引擎） ---------- */
 var V='aeiouy';
 function isV(c){ return c&&V.indexOf(c)>=0; }
@@ -2212,8 +2248,10 @@ function render(word){
       + '<button class="ph-btn" id="phRep" title="跟读" aria-label="跟读">'+IC.rep+'</button>'
       + '</div>'
       + '<div class="ph-syl">';
-  syl.forEach(function(s,idx){
-    var ph=phonicsOf(s);
+  
+  try{ var _w=(typeof w!=='undefined'&&w)?(typeof w==='string'?w:(w.w||w.word||'')):''; if(!_w&&typeof plain!=='undefined') _w=String(plain||''); window.__v206word=String(_w).replace(/[^A-Za-z ]/g,'').trim(); }catch(e){}
+syl.forEach(function(s,idx){
+    var ph=(typeof phonicsOfCtx==='function')?phonicsOfCtx(s,(window.__v206word||'')):phonicsOf(s);
     h+='<span class="syl" data-i="'+idx+'" data-t="'+s+'">'
      + '<b>'+s+'</b><i>'+ph.join(' ')+'</i></span>';
   });
