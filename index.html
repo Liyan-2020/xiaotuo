@@ -510,6 +510,104 @@ html body #v58spkBtn *, html body #realBtn *{display:none !important;}
 <script>(function(){function kill(){document.querySelectorAll('#v58spkBtn,#realBtn,.v58-spk').forEach(function(e){e.style.display='none';e.style.visibility='hidden';try{e.remove()}catch(_){}})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kill);kill();
 setInterval(kill,500);setTimeout(kill,1500);setTimeout(kill,3000);})();</script>
+
+<!-- v204: 语速生效 + 自动播放修复 -->
+<script>
+(function(){
+  var TAG='v204fix';
+  if(window.__v204) return; window.__v204=1;
+  var RK='xiaotuo_repeat_v1', AK='xiaotuo_autoplay_v1', KK='xiaotuo_rate_v1', KS='xiaotuo_rate_set_v1';
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
+  /* 统一的语速口径：0.8 表示“正常”，无参数时读设置 */
+  function normRate(r){
+    var DEF = lsGet(KS) ? 0.8 : 0.65;   /* 用户没在设置里调过语速时，默认放慢 */
+    var base;
+    if(r===undefined||r===null||r===''){ var v=parseFloat(lsGet(KK)); base=(v>=0.5&&v<=1.2)?v:DEF; }
+    else { base=(r>=0.5&&r<=1.6)?r:DEF; }
+    return Math.max(0.4, Math.min(1.4, base));
+  }
+  window.__normRate = normRate;
+  function setRate(r){
+    var n=Math.max(0.5, Math.min(1.2, Math.round(r*100)/100));
+    lsSet(KK, n.toFixed(2)); lsSet(KS, '1');
+    try{ if(window.TTS) TTS.rate=n; }catch(e){}
+    try{ if(window.AUDIO&&typeof AUDIO.setRate==='function') AUDIO.setRate(n); }catch(e){}
+    try{ if(window.CFG) CFG.rate=n; }catch(e){}
+    return n;
+  }
+  window.__v204SetRate = setRate;
+
+  /* ---- 1. 语速：把设置里的值同步进 TTS/AUDIO，并让已开的面板显示对 ---- */
+  function syncRate(){ var v=parseFloat(lsGet(KK)); if(v>=0.5&&v<=1.2){ try{ if(window.TTS) TTS.rate=v; }catch(e){} } }
+  syncRate();
+  setInterval(syncRate, 700);
+  document.addEventListener('change', function(e){
+    var t=e.target;
+    if(t && (t.id==='v200rate' || (t.type==='range' && (t.value>=50&&t.value<=120)))){
+      setRate(parseInt(t.value,10)/100);
+    }
+  }, true);
+  document.addEventListener('input', function(e){
+    var t=e.target;
+    if(t && t.id==='v200rate'){ try{ if(window.TTS) TTS.rate=parseInt(t.value,10)/100; }catch(_){} }
+  }, true);
+
+  /* ---- 2. 自动播放 ---- */
+  function autoOn(){ var v=lsGet(AK); if(v===null) return true; return v==='1'; }
+  function curWord(){ try{ if(typeof queue!=='undefined'&&queue&&queue[qi]) return queue[qi].w; }catch(e){} return null; }
+  function stopAll(){
+    try{ if(window.AUDIO&&AUDIO.stop) AUDIO.stop(); }catch(e){}
+    try{ speechSynthesis.cancel(); }catch(e){}
+    try{ if(window.__REP) window.__REP.n=0; }catch(e){}
+  }
+  /* 播放当前词（连播 n 遍由 playWordRepeat 内部按“播放次数”设置处理） */
+  function playCur(){
+    var w=curWord(); if(!w) return false;
+    try{
+      if(typeof playWordRepeat==='function'){ playWordRepeat(String(w).toLowerCase(), normRate()); return true; }
+    }catch(e){}
+    try{ if(typeof speak==='function'){ speak(w); return true; } }catch(e){}
+    try{ if(window.TTS&&TTS.say){ TTS.say(w, normRate()); return true; } }catch(e){}
+    return false;
+  }
+  window.__v204PlayCur = playCur;
+  var lastW=null, lastAt=0;
+  /* 换词：自动朗读新词（稍等一拍，等 render 把页面画完） */
+  function onWordChanged(){
+    var w=curWord(); var now=Date.now();
+    if(w && w!==lastW){ lastW=w; lastAt=now;
+      if(autoOn()){ setTimeout(function(){ if(curWord()===w && autoOn()) playCur(); }, 500); }
+    }
+  }
+  setInterval(onWordChanged, 400);
+  /* 评分后进入下一个词：提前判定，响应更快 */
+  document.addEventListener('click', function(e){
+    var b=e.target && e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    var t=(b.textContent||'').replace(/\s/g,'');
+    if(/重来|困难|一般|掌握/.test(t)){
+      setTimeout(function(){ if(autoOn()) playCur(); }, 700);
+    }
+  }, true);
+
+  /* ---- 3. 首次进入：停留一会儿再自动播报 ---- */
+  var booted=false;
+  function boot(){
+    if(booted) return;
+    var w=curWord(); if(!w){ return; }
+    booted=true; lastW=w; lastAt=Date.now();
+    if(!autoOn()) return;
+    setTimeout(function(){ if(autoOn() && curWord()===w) playCur(); }, 1100);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot,900); });
+  else setTimeout(boot,900);
+  setTimeout(boot, 2000); setTimeout(boot, 3500);
+  document.addEventListener('click', function(){
+    setTimeout(function(){ if(!booted && curWord()) boot(); }, 300);
+  }, {once:true, capture:true});
+})();
+</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C10.3 4.9 8 4.3 4.4 4.5v12.4c3.6-.2 5.9.4 7.6 1.7 1.7-1.3 4-1.9 7.6-1.7V4.5c-3.6-.2-5.9.4-7.6 1.7Z"/><path d="M12 6.2v12.4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.8 12.6 4.6 4.6L19.2 7.4"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9.4 5.6 6.4 6.4-6.4 6.4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 1.9"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-dino" viewBox="0 0 24 24"><path d="M13.5 3.2c-3.6 0-6.2 2.5-6.7 5.9-2.6.5-4.3 2.4-4.3 4.8 0 1.3.5 2.4 1.4 3.2-.5 1.1-.6 2.3-.3 3.4.3-.9.9-1.6 1.7-2 .9.7 2 1.1 3.2 1.1 1.4 0 2.7-.6 3.6-1.6.5.6 1.2 1 2 1 1.2 0 2.2-.9 2.4-2.1 2.1-.4 3.7-2.2 3.7-4.3 0-1.9-1.2-3.5-2.9-4.1-.3-3.2-2.6-5.4-5.8-5.4Z"/><circle cx="9.4" cy="10" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.2" cy="10" r="1.05" fill="currentColor" stroke="none"/><path d="M8.6 13c.7.8 1.7 1.2 2.8 1.2 1 0 2-.4 2.7-1.1"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.6v10.2"/><path d="m8.2 10.2 3.8 3.8 3.8-3.8"/><path d="M4.6 19.4h14.8"/></symbol><symbol id="i-face_easy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 9.9h2.2M13.4 9.9h2.2"/><path d="M8.2 13.6c1 1.9 2.3 2.8 3.8 2.8s2.8-.9 3.8-2.8c.4-.7-.2-1.3-.9-.9-1 .6-1.9.9-2.9.9s-1.9-.3-2.9-.9c-.7-.4-1.3.2-.9.9Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-face_hard" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M9.2 16.1c.8-1 1.8-1.5 2.8-1.5s2 .5 2.8 1.5"/></symbol><symbol id="i-face_ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8.4 10.1h2.2M13.4 10.1h2.2"/><path d="M8.8 14.6h6.4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4.4 5.6h15.2l-5.8 6.8v5.4l-3.6 1.8v-7.2L4.4 5.6Z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3.2s.9 2.4-.6 4.6c-1.5 2.2-3.4 3.3-3.4 6.2a6 6 0 0 0 12 0c0-2.3-1.2-3.9-2.4-5.2-.5 1-1.3 1.6-2.2 1.6 1-2.6-.3-5.7-3.4-7.2Z"/><path d="M12 14.4c-.9 0-1.6.7-1.6 1.6 0 1 .8 1.7 1.7 1.7s1.6-.7 1.6-1.6c0-1-.8-1.7-1.7-1.7Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-letters" viewBox="0 0 24 24"><path d="M3.2 17.4 6.6 7h1.8l3.4 10.4"/><path d="M4.6 13.6h5.8"/><path d="M14.4 17.4V7h2.9c2.1 0 3.5 1.2 3.5 3.1 0 1.3-.7 2.3-1.9 2.8l2.3 4.5h-2l-2-4.2h-1.8"/><path d="M17.2 9.9h-1.7v2.4h1.7c.9 0 1.4-.5 1.4-1.2s-.5-1.2-1.4-1.2Z" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 19v-8.4Z"/><path d="M9.4 20.6v-5.8h5.2v5.8"/></symbol><symbol id="i-nav_list" viewBox="0 0 24 24"><path d="M8.6 6.4h11M8.6 12h11M8.6 17.6h11"/><circle cx="4.6" cy="6.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.6" r="1.15" fill="currentColor" stroke="none"/></symbol><symbol id="i-nav_study" viewBox="0 0 24 24"><path d="M12 5.4C10.2 4 7.9 3.4 4.6 3.6v12.2c3.3-.2 5.6.4 7.4 1.8 1.8-1.4 4.1-2 7.4-1.8V3.6c-3.3-.2-5.6.4-7.4 1.8Z"/><path d="M12 5.4v12.2"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.2c-4.9 0-8.8 3.8-8.8 8.5s3.9 8.5 8.8 8.5c1.3 0 2.3-1 2.3-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.3 1-2.3 2.3-2.3h2.1c2.3 0 4.1-1.8 4.1-4.1 0-4.7-4.4-8.3-9.6-8.3Z"/><circle cx="7.6" cy="11.4" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.4" cy="7.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.1" cy="7.6" r="1.25" fill="currentColor" stroke="none"/></symbol><symbol id="i-retry" viewBox="0 0 24 24"><path d="M20.3 12a8.3 8.3 0 1 1-2.6-6.1"/><path d="M20.6 4.4v4.9h-4.9"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5.4 4.6h11l3.2 3.2v11.6H5.4V4.6Z"/><path d="M8.6 4.6v4.8h6.2V4.6"/><path d="M8.6 19.4v-4.6h6.8v4.6"/></symbol><symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="M15.4 9.1c.8.8 1.2 1.8 1.2 2.9s-.4 2.1-1.2 2.9"/><path d="M18.1 6.6c1.5 1.4 2.3 3.3 2.3 5.4s-.8 4-2.3 5.4"/></symbol><symbol id="_unused_removed" viewBox="0 0 24 24"><path d="M11.2 4.6 6.8 8.2H3.4v7.6h3.4l4.4 3.6V4.6Z"/><path d="m15.8 9.8 4.4 4.4M20.2 9.8l-4.4 4.4"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-star_fill" viewBox="0 0 24 24"><path d="m12 2.8 2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.4l-5.6 2.8 1.2-6.3L2.9 9.5l6.4-.8L12 2.8Z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M4.6 8.4h13.2l-2.6-2.8M19.4 15.6H6.2l2.6 2.8"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 6.8h14.4"/><path d="M9.4 6.8V4.6h5.2v2.2"/><path d="M6.6 6.8l1 12.6h8.8l1-12.6"/><path d="M10.4 10.4v5.2M13.6 10.4v5.2"/></symbol><symbol id="i-turtle" viewBox="0 0 24 24"><path d="M12.6 5.4c-3.9 0-7 2.7-7 6 0 1.9 1 3.5 2.6 4.6-.3 1-1 1.9-1.9 2.4 1.3.4 2.6.2 3.7-.5.8.3 1.7.5 2.6.5 3.9 0 7-2.7 7-6s-3.1-6-7-6Z"/><path d="M12.6 8.2v3.1l2.2 1.3"/><circle cx="8.3" cy="10.6" r=".95" fill="currentColor" stroke="none"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14.2V4"/><path d="m8.2 7.8 3.8-3.8 3.8 3.8"/><path d="M4.6 19.4h14.8"/></symbol></svg>
@@ -1150,7 +1248,7 @@ function show(){
   document.getElementById('tag').textContent='阶段'+(x.stage+1);
   document.getElementById('lv').textContent=r?('熟练 '+r.lv+'/7'):'新词';
   document.getElementById('wk').textContent=x.week||'';
-   try{ var _rb=document.getElementById('relbox'); if(_rb) _rb.innerHTML=relatedHTML(x); }catch(e){}
+   try{ var _rb=document.getElementById('relbox'); if(typeof v205RenderSentence==='function'){ v205RenderSentence(x.w); } else if(_rb){ _rb.innerHTML=relatedHTML(x); } }catch(e){}
   /* v25: 不再依赖 MutationObserver（异步时机跟不上翻卡，且 catch 静默吞异常），直接同步渲染 */
   try{ if(window.PH&&PH.render) PH.render(x.w); }catch(e){}
   c.classList.remove('show');
@@ -1566,21 +1664,21 @@ var AUDIO={
   saveIdx:function(){ try{ localStorage.setItem('xiaotuo_audio_idx',JSON.stringify(this.cache)); }catch(e){} },
   /* ---- 播放：真人优先，失败回落 TTS ---- */
   play:function(word,rate,onEnd){
-    if(!this.on){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); return false; }
+    if(!this.on){ TTS.say(word,(typeof window.__normRate==="function"?window.__normRate(rate):(rate||0.8))); onEnd&&onEnd(); return false; }
     var self=this, el=this.playing;
     this.stop();
     this.resolve(word,function(url){
-      if(!url){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); return; }
+      if(!url){ TTS.say(word,(typeof window.__normRate==="function"?window.__normRate(rate):(rate||0.8))); onEnd&&onEnd(); return; }
       try{
         var a=new Audio(url);
-        a.playbackRate=Math.max(0.4,Math.min(1.4,(window.__v204Rate?window.__v204Rate():(rate||1))));
+        a.playbackRate=Math.max(0.4,Math.min(1.4,rate||1));
         a.preservesPitch=true;
         try{ a.audioCtx; }catch(e){}
         a.onended=function(){ self.playing=null; onEnd&&onEnd(); };
-        a.onerror=function(){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); };
+        a.onerror=function(){ TTS.say(word,(typeof window.__normRate==="function"?window.__normRate(rate):(rate||0.8))); onEnd&&onEnd(); };
         self.playing=a;
-        var p=a.play(); if(p&&p.catch) p.catch(function(){ try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(self.acc); }catch(e){} TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); });
-      }catch(e){ TTS.say(word,(window.__v204Rate?window.__v204Rate():(rate||1))); onEnd&&onEnd(); }
+        var p=a.play(); if(p&&p.catch) p.catch(function(){ try{ if(window.TTS&&TTS.setVoice) TTS.setVoice(self.acc); }catch(e){} TTS.say(word,(typeof window.__normRate==="function"?window.__normRate(rate):(rate||0.8))); onEnd&&onEnd(); });
+      }catch(e){ TTS.say(word,(typeof window.__normRate==="function"?window.__normRate(rate):(rate||0.8))); onEnd&&onEnd(); }
     });
     return true;
   },
@@ -1637,7 +1735,7 @@ function autoPlayWord(w){
   clearTimeout(__autoTimer);
   var name=(w&&(w.w||(typeof w==='string'?w:null)))||null; if(!name) return;
   __autoTimer=setTimeout(function(){ __autoTimer=null;
-    try{ playWordRepeat(String(name).toLowerCase(),0.85); }catch(e){} },450);
+    try{ playWordRepeat(String(name).toLowerCase(),(typeof v205Rate==='function'?v205Rate():0.65)); }catch(e){} },450);
 }
 function __repGap(word,useTTS,rate){
   if(useTTS) return Math.max(900,Math.round((String(word).length*120+600)/(rate||0.85)));
@@ -1653,7 +1751,7 @@ function playWordRepeat(word,rate){
     var useTTS=true;
     try{ useTTS=!(window.AUDIO&&AUDIO.isOn()); }catch(e){}
     try{
-      if(useTTS){ PH.TTS.unlock(); PH.TTS.say(word,rate||(window.__v204Rate?window.__v204Rate():0.85)); }
+      if(useTTS){ PH.TTS.unlock(); PH.TTS.say(word,rate||0.85); }
       else { AUDIO.unlock(); AUDIO.play(word,rate,function(){ if(my===__repRun) later(); }); }
       if(useTTS) later();
     }catch(e){}
@@ -2036,7 +2134,7 @@ var DICT={
 };
 var BEHEAD=['re','pre','pro','con','com','in','im','en','em','ex','dis','un','mis','trans','per','de','sub','inter'],
     SUFF=['tion','sion','ment','ness','able','ible','ful','less','ship','hood','ity','ety','ous','ious','eous','al','ial','ual','ive','ative','itive','er','or','ar','ist','ism','ize','ise','ify','fy','ly','y','ed','ing','es','s','est','er'];
-function syllabify(w){
+window.syllabify=function syllabify(w){
   var lw=w.toLowerCase();
   if(DICT[lw]) return DICT[lw].split('-');
   var s=lw, pre='', suf='', stem=s, i, t;
@@ -2101,7 +2199,7 @@ function render(word){
   var box=document.getElementById('phBox');
   if(!box||!word) return;
   var plain=word.replace(/[^A-Za-z ]/g,'').replace(/\s+/g,' ').trim()||word;
-  var syl=syllabify(plain.replace(/\s+/g,''));
+  var syl=(typeof v205Syllabify==='function')?v205Syllabify(plain.replace(/\s+/g,'')):syllabify(plain.replace(/\s+/g,''));
   var IC={
     play:'<svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
     slow:'<svg class="ic-slow" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M6 17v-3c0-1.5 1-2.5 2.5-2.5h7C17.5 11.5 18 12.5 18 14v3"/><path d="M8.5 11.5V9.5"/><path d="M15.5 11.5V9.5"/><path d="M12 11.5V7.5"/></svg>',
@@ -2875,7 +2973,7 @@ setInterval(applyStageLock,1500);setTimeout(applyStageLock,100);
 
   var RKEY = 'xiaotuo_repeat_v1', AKEY = 'xiaotuo_autoplay_v1',
       TKEY = 'xiaotuo_theme',     OKEY = 'xt_voice_real',
-      KKEY = 'xiaotuo_rate_v1';
+      KKEY = 'xiaotuo_rate_v1', KKEY2 = 'xiaotuo_rate_set_v1';
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
@@ -2910,7 +3008,7 @@ setInterval(applyStageLock,1500);setTimeout(applyStageLock,100);
     try { document.documentElement.setAttribute('data-theme', id); } catch (e) {}
     try { document.body.setAttribute('data-theme', id); } catch (e) {}
   }
-  function getRate() { var v = parseFloat(lsGet(KKEY)); return (v >= 0.5 && v <= 1.2) ? v : 0.8; }
+  function getRate() { var v = parseFloat(lsGet(KKEY)); if (v >= 0.5 && v <= 1.2) return v; return 0.8; } /* v205: 统一口径，0.8=正常，实际播放由 v205Rate() 换算 */
 
   /* ---------------- 样式（独立前缀，不碰历史 CSS） ---------------- */
   var CSS = ''
@@ -3124,84 +3222,578 @@ setInterval(applyStageLock,1500);setTimeout(applyStageLock,100);
   [50,300,800,1500,2500].forEach(function(t){setTimeout(apply,t);});
 })();
 </script>
-
 <script>
-/* ===== v204fix：语速口径统一 + 自动播放修复 + 首次播报 ===== */
-(function(){
-  var TAG='v204fix';
-  var RATE_KEY='xiaotuo_rate_v1';
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function lsSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(e){} }
-  /* 面板滑块值(0.5~1.2, 0.8=正常) -> 实际播音速率。
-     原页面两套口径：滑块0.8 vs 播音1.0，差1.25倍；且真人发音再*0.85，导致设置不生效。
-     现统一：实际 = 滑块值 * 0.8125，即默认0.8 -> 0.65（比原先慢，符合“默认调慢”） */
-  function realRate(){
-    var v=parseFloat(lsGet(RATE_KEY));
-    if(!(v>=0.5&&v<=1.2)) v=0.8;
-    return Math.round(v*0.8125*1000)/1000;
-  }
-  window.__v204Rate=realRate;
-  function getAuto(){ var v=lsGet('xiaotuo_autoplay_v1'); if(v===null) return 1; return v==='1'?1:0; }
 
-  /* 1) 劫持所有朗读入口：页面存在两套 TTS（全局 TTS 与 PH.TTS），
-        playWordRepeat 走的是 PH.TTS。这里统一把 rate 换成面板口径。 */
-  function _wrap(obj,key){
-    try{
-      if(obj && typeof obj[key]==='function' && !obj['__v204_'+key]){
-        var orig=obj[key].bind(obj);
-        obj['__v204_'+key]=1;
-        obj[key]=function(word,rate){ return orig(word, realRate()); };
-        return 1;
+/* ==================== v205 重构块（唯一新增逻辑） ==================== */
+/* 1) 音节硬映射：修掉算法错拆的高频词 */
+var V205_SYLL={
+  specimen:'spec-i-men', rainbow:'rain-bow',
+  airplane:'air-plane', airplane:'air-plane', birthday:'birth-day',
+  afternoon:'af-ter-noon', classroom:'class-room', playground:'play-ground',
+  homework:'home-work', housework:'house-work', something:'some-thing',
+  nothing:'noth-ing', everything:'every-thing', breakfast:'break-fast',
+  headline:'head-line', headline:'head-line', sunshine:'sun-shine',
+  yourself:'your-self', myself:'my-self', holiday:'hol-i-day',
+  yesterday:'yes-ter-day', tomorrow:'to-mor-row', together:'to-geth-er',
+  computer:'com-put-er', different:'dif-fer-ent', difficult:'dif-fi-cult',
+  favourite:'fa-vour-ite', favorite:'fa-vor-ite', remember:'re-mem-ber',
+  remember:'re-mem-ber', understand:'un-der-stand', wonderful:'won-der-ful',
+  beautiful:'beau-ti-ful', carefully:'care-ful-ly', exercise:'ex-er-cise',
+  important:'im-port-ant', interesting:'in-ter-est-ing', vegetable:'veg-e-ta-ble',
+  vegetable:'veg-e-ta-ble', temperature:'tem-per-a-ture', tomorrow:'to-mor-row',
+  highway:'high-way', railway:'rail-way', seaside:'sea-side', riverside:'riv-er-side',
+  outside:'out-side', inside:'in-side', upside:'up-side', download:'down-load',
+  upload:'up-load', webpage:'web-page', website:'web-site', network:'net-work',
+  notebook:'note-book', textbook:'text-book', storybook:'sto-ry-book',
+  bookmark:'book-mark', bookshelf:'book-shelf', weekend:'week-end',
+  weekday:'week-day', midnight:'mid-night', midnight:'mid-night',
+  everyone:'every-one', everybody:'every-body', anything:'any-thing',
+  anyway:'an-y-way', maybe:'may-be', without:'with-out', within:'with-in',
+  unable:'un-a-ble', unhappy:'un-hap-py', unlock:'un-lock', unless:'un-less',
+  until:'un-til', upon:'up-on', upstairs:'up-stairs', downstairs:'down-stairs',
+  forward:'for-ward', backward:'back-ward', toward:'to-ward', upward:'up-ward',
+  downward:'down-ward', inward:'in-ward', outward:'out-ward', award:'a-ward',
+  aeroplane:'aer-o-plane', airport:'air-port', airplane:'air-plane',
+  chinese:'chi-nese', english:'eng-lish', family:'fam-i-ly', animal:'an-i-mal',
+  dictionary:'dic-tion-ar-y', sandwich:'sand-wich', hamburger:'ham-burg-er',
+  chocolate:'choc-o-late', strawberry:'straw-ber-ry', blueberry:'blue-ber-ry',
+  banana:'ba-na-na', tomato:'to-ma-to', potato:'po-ta-to', carrot:'car-rot',
+  cabbage:'cab-bage', pumpkin:'pump-kin', popcorn:'pop-corn', cupcake:'cup-cake',
+  pancake:'pan-cake', hotdog:'hot-dog', icecream:'ice-cream', milkman:'milk-man',
+  policeman:'po-lice-man', policewoman:'po-lice-wom-an', postman:'post-man',
+  fireman:'fire-man', salesman:'sales-man', snowman:'snow-man', batman:'bat-man',
+  football:'foot-ball', basketball:'bas-ket-ball', baseball:'base-ball',
+  volleyball:'vol-ley-ball', 'tabletennis':'ta-ble-ten-nis', badminton:'bad-min-ton',
+  swimmingpool:'swim-ming-pool', playground:'play-ground', playtime:'play-time',
+  cartoon:'car-toon', balloon:'bal-loon', babysitter:'ba-by-sit-ter',
+  grandfather:'grand-fath-er', grandmother:'grand-moth-er', grandpa:'grand-pa',
+  grandma:'grand-ma', grandson:'grand-son', granddaughter:'grand-daugh-ter',
+  parents:'par-ents', present:'pre-sent', pleasant:'pleas-ant', peasant:'peas-ant',
+  pheasant:'pheas-ant', invisible:'in-vis-i-ble', visible:'vis-i-ble',
+  possible:'pos-si-ble', impossible:'im-pos-si-ble', terrible:'ter-ri-ble',
+  horrible:'hor-ri-ble', comfortable:'com-fort-a-ble', valuable:'val-u-a-ble',
+  available:'a-vail-a-ble', knowledge:'knowl-edge', acknowledge:'ac-knowl-edge',
+  Volkswagen:'Volks-wa-gen'
+};
+
+/* 2) 例句库：只显示英文原句（无中文），带整句播放 */
+var V205_SENT={
+  specimen:'This specimen is kept in the museum.',
+  rainbow:'A rainbow appeared after the rain.',
+  apple:'She ate a red apple after lunch.',
+  banana:'Monkeys like to eat bananas.',
+  computer:'I use a computer to do my homework.',
+  homework:'I finish my homework before dinner.',
+  teacher:'Our teacher reads us a story every day.',
+  student:'The student raised her hand to ask a question.',
+  water:'Please give me a glass of water.',
+  elephant:'The elephant has a very long nose.',
+  tiger:'The tiger is sleeping under the tree.',
+  lion:'The lion is the king of the forest.',
+  monkey:'The monkey is climbing the tree.',
+  panda:'Pandas eat bamboo every day.',
+  rabbit:'The little rabbit has long ears.',
+  dog:'My dog runs to me when I come home.',
+  cat:'The cat is sitting on the chair.',
+  bird:'A bird is singing in the tree.',
+  fish:'There are many fish in the river.',
+  horse:'The horse runs very fast.',
+  sheep:'The sheep are eating grass on the hill.',
+  cow:'The farmer milks the cow every morning.',
+  pig:'The pig is fat and lazy.',
+  duck:'The ducks are swimming in the pond.',
+  frog:'A green frog jumped into the water.',
+  bear:'The bear likes honey very much.',
+  wolf:'The wolf lives in the forest.',
+  fox:'The fox is a clever animal.',
+  mouse:'The mouse ran into a small hole.',
+  zebra:'The zebra has black and white stripes.',
+  giraffe:'The giraffe has a very long neck.',
+  dolphin:'The dolphin can swim very fast.',
+  whale:'The whale is the biggest animal in the sea.',
+  shark:'We saw a big shark at the aquarium.',
+  turtle:'The turtle walks slowly but steadily.',
+  snake:'The snake is lying in the warm sun.',
+  insect:'This insect has six legs.',
+  butterfly:'A butterfly is flying over the flowers.',
+  bee:'The bee is busy making honey.',
+  ant:'Ants work together to find food.',
+  spider:'The spider is making a web.',
+  flower:'These flowers smell very sweet.',
+  tree:'There is a tall tree behind our house.',
+  leaf:'A yellow leaf fell to the ground.',
+  grass:'We play football on the green grass.',
+  plant:'Water the plant every two days.',
+  seed:'Put the seed into the wet soil.',
+  garden:'My grandma grows vegetables in her garden.',
+  forest:'Many animals live in the forest.',
+  mountain:'We climbed the mountain last Sunday.',
+  river:'The river runs through our village.',
+  lake:'We went boating on the lake.',
+  sea:'The sea looks blue on a sunny day.',
+  beach:'The children are playing on the beach.',
+  sky:'The sky is clear and blue today.',
+  cloud:'That cloud looks like a white sheep.',
+  rain:'It began to rain on my way home.',
+  snow:'The ground was white with snow.',
+  wind:'The wind is blowing the leaves away.',
+  sun:'The sun rises in the east.',
+  moon:'The moon is bright tonight.',
+  star:'I can see many stars in the sky.',
+  weather:'The weather is nice and warm today.',
+  spring:'Flowers come out in spring.',
+  summer:'It is very hot in summer.',
+  autumn:'Leaves turn yellow in autumn.',
+  winter:'We make snowmen in winter.',
+  morning:'I read English every morning.',
+  noon:'We have lunch at noon.',
+  afternoon:'My father plays chess in the afternoon.',
+  evening:'I watch TV in the evening.',
+  night:'The stars come out at night.',
+  today:'Today is my birthday.',
+  tomorrow:'See you tomorrow morning.',
+  yesterday:'Yesterday was a rainy day.',
+  week:'There are seven days in a week.',
+  weekend:'We often go hiking on the weekend.',
+  month:'February is the shortest month.',
+  year:'There are four seasons in a year.',
+  time:'What time is it now?',
+  clock:'The clock on the wall is broken.',
+  school:'Our school has a big playground.',
+  classroom:'The classroom is clean and bright.',
+  library:'We borrow books from the library.',
+  playground:'The children run on the playground.',
+  book:'This book is very interesting.',
+  pen:'Please lend me your pen.',
+  pencil:'My pencil is too short now.',
+  ruler:'I draw a line with my ruler.',
+  eraser:'Can I use your eraser?',
+  bag:'Her bag is full of books.',
+  desk:'There is a lamp on my desk.',
+  chair:'Sit down on this chair, please.',
+  blackboard:'Look at the blackboard, please.',
+  paper:'Write your name on the paper.',
+  picture:'He drew a picture of his family.',
+  music:'I listen to music before bed.',
+  song:'This is my favourite song.',
+  sing:'She can sing very well.',
+  dance:'They dance together at the party.',
+  draw:'I like to draw animals.',
+  read:'I read a story book every night.',
+  write:'Please write your answer here.',
+  study:'We study English at school.',
+  learn:'It is never too late to learn.',
+  teach:'My mother teaches maths.',
+  ask:'May I ask you a question?',
+  answer:'Please answer in English.',
+  listen:'Listen to the teacher carefully.',
+  speak:'Can you speak loudly?',
+  talk:'They are talking about the film.',
+  walk:'I walk to school every day.',
+  run:'He can run faster than me.',
+  jump:'The frog can jump very high.',
+  swim:'We swim in the pool in summer.',
+  fly:'Birds fly south in winter.',
+  ride:'I ride a bike to the park.',
+  drive:'My father drives a blue car.',
+  sit:'Please sit next to me.',
+  stand:'The students stand up to greet the teacher.',
+  open:'Open your books, please.',
+  close:'Please close the window.',
+  eat:'We eat dinner at seven.',
+  drink:'Would you like to drink some juice?',
+  sleep:'The baby is sleeping now.',
+  wake:'I wake up at six every morning.',
+  wash:'Wash your hands before eating.',
+  clean:'I clean my room on Saturdays.',
+  help:'Can you help me with this?',
+  make:'Let us make a model plane.',
+  take:'I take a bus to school.',
+  give:'Please give this book to her.',
+  find:'I cannot find my keys.',
+  look:'Look at that big ship.',
+  see:'I can see a boat on the river.',
+  hear:'I hear someone singing.',
+  know:'I know the answer.',
+  think:'I think it is a good idea.',
+  like:'I like playing basketball.',
+  love:'She loves her little cat.',
+  want:'I want a cup of tea.',
+  need:'Plants need water and sun.',
+  happy:'I am happy to see you.',
+  sad:'He looked sad this morning.',
+  angry:'My father was angry with me.',
+  tired:'I feel tired after the game.',
+  hungry:'The little boy is hungry.',
+  thirsty:'We were hot and thirsty.',
+  big:'This is a very big house.',
+  small:'The box is too small.',
+  long:'She has long black hair.',
+  short:'This ruler is too short.',
+  tall:'My brother is very tall.',
+  old:'This is an old photo.',
+  new:'I have a new school bag.',
+  young:'The young man is our coach.',
+  fast:'The train is very fast.',
+  slow:'The old man walks slowly.',
+  early:'I get up early on weekdays.',
+  late:'Do not be late for school.',
+  good:'You did a good job.',
+  bad:'The weather is bad today.',
+  nice:'What a nice day!',
+  beautiful:'The garden is very beautiful.',
+  pretty:'She wears a pretty dress.',
+  clever:'The dolphin is a clever animal.',
+  strong:'He is strong enough to lift it.',
+  weak:'The old horse looks weak.',
+  heavy:'This box is too heavy for me.',
+  light:'My bag is light today.',
+  easy:'This question is very easy.',
+  hard:'It is hard to learn the piano.',
+  busy:'My mother is busy in the kitchen.',
+  free:'Are you free this afternoon?',
+  right:'Turn right at the corner.',
+  left:'Take the left road.',
+  near:'My home is near the school.',
+  far:'The station is far from here.',
+  here:'Come here, please.',
+  there:'Put the book over there.',
+  up:'Look up at the sky.',
+  down:'Sit down, please.',
+  in:'The cat is in the box.',
+  on:'The cup is on the table.',
+  under:'The dog is under the chair.',
+  behind:'The garden is behind the house.',
+  front:'The teacher stands in front of us.',
+  between:'The shop is between the bank and the school.',
+  home:'I go home at five.',
+  house:'Their house has a red roof.',
+  room:'My room is on the second floor.',
+  kitchen:'Mum is cooking in the kitchen.',
+  bedroom:'My bedroom faces south.',
+  door:'Please close the door.',
+  window:'Open the window for some air.',
+  table:'Dinner is on the table.',
+  bed:'The cat sleeps on my bed.',
+  chair:'There are six chairs here.',
+  sofa:'Grandpa sits on the sofa.',
+  lamp:'The lamp is very bright.',
+  phone:'I call my grandma on the phone.',
+  television:'We watch television after dinner.',
+  radio:'My grandpa listens to the radio.',
+  camera:'He took a photo with his camera.',
+  computer:'I use a computer to do my homework.',
+  car:'My uncle bought a new car.',
+  bus:'The bus is coming.',
+  bike:'I go to school by bike.',
+  train:'The train leaves at six.',
+  plane:'The plane flies very high.',
+  ship:'A big ship is in the harbour.',
+  boat:'We row a boat on the lake.',
+  taxi:'Let us take a taxi.',
+  road:'Be careful when you cross the road.',
+  street:'There are many shops in this street.',
+  bridge:'We walked across the bridge.',
+  park:'We had a picnic in the park.',
+  zoo:'We saw many animals at the zoo.',
+  shop:'The shop opens at nine.',
+  market:'My mother buys fruit at the market.',
+  hospital:'He is ill and goes to hospital.',
+  doctor:'The doctor is very kind.',
+  nurse:'The nurse gives me an injection.',
+  farmer:'The farmer works on the farm.',
+  driver:'The bus driver is friendly.',
+  cook:'My father is a good cook.',
+  worker:'The workers are building a house.',
+  police:'The police help us keep safe.',
+  friend:'She is my best friend.',
+  family:'There are four people in my family.',
+  father:'My father likes reading.',
+  mother:'My mother cooks very well.',
+  brother:'My brother is two years older.',
+  sister:'My sister plays the piano.',
+  baby:'The baby is sleeping.',
+  boy:'The boy in blue is my cousin.',
+  girl:'The girl is singing a song.',
+  man:'That man is our new teacher.',
+  woman:'The woman in red is my aunt.',
+  child:'Every child needs love.',
+  children:'The children are playing outside.',
+  people:'Many people are in the park.',
+  name:'My name is Lily.',
+  age:'What is your age?',
+  colour:'What colour is your bag?',
+  colour:'Red is my favourite colour.',
+  food:'Chinese food is delicious.',
+  rice:'We eat rice every day.',
+  noodle:'I would like a bowl of noodles.',
+  bread:'I have bread and milk for breakfast.',
+  egg:'There are two eggs in the bowl.',
+  meat:'The dog is eating meat.',
+  chicken:'We had chicken soup today.',
+  soup:'The soup smells nice.',
+  cake:'My mother made a birthday cake.',
+  candy:'Too much candy is bad for teeth.',
+  "ice cream":'Let us have an ice cream.',
+  juice:'Would you like some orange juice?',
+  milk:'I drink milk every morning.',
+  tea:'My father drinks green tea.',
+  water:'Fish cannot live without water.',
+  clothes:'Put on your warm clothes.',
+  coat:'Take your coat, it is cold outside.',
+  shirt:'He wears a white shirt.',
+  shoe:'My new shoes are comfortable.',
+  hat:'She is wearing a red hat.',
+  sock:'Where is my other sock?',
+  glove:'I lost one of my gloves.',
+  umbrella:'Take an umbrella, it may rain.',
+  glass:'Be careful with that glass.',
+  plate:'Put the cake on a plate.',
+  bowl:'The bowl is full of rice.',
+  spoon:'Eat the soup with a spoon.',
+  fork:'We use a fork and a knife.',
+  knife:'The knife is very sharp.',
+  box:'What is in the box?',
+  ball:'Kick the ball to me.',
+  toy:'The baby is playing with his toys.',
+  doll:'My sister has many dolls.',
+  kite:'We fly kites in spring.',
+  model:'He made a model ship.',
+  puzzle:'This puzzle is hard to finish.',
+  game:'Let us play a game together.',
+  sport:'Football is my favourite sport.',
+  holiday:'We went to the sea on holiday.',
+  christmas:'We get presents at Christmas.',
+  halloween:'Children wear masks on Halloween.',
+  birthday:'I had a party on my birthday.',
+  party:'We had a party last night.',
+  present:'He gave me a nice present.',
+  letter:'I wrote a letter to my pen friend.',
+  email:'I sent her an email yesterday.',
+  card:'This birthday card is for you.',
+  map:'Look at the map of China.',
+  word:'Can you spell this word?',
+  sentence:'Please read this sentence aloud.',
+  story:'Grandpa told us an old story.',
+  question:'May I ask a question?',
+  problem:'We have a small problem.',
+  idea:'That is a wonderful idea!',
+  way:'This is the way to the station.',
+  thing:'Put your things in order.',
+  something:'I have something to tell you.',
+  nothing:'There is nothing in the box.',
+  everything:'Everything is ready now.',
+  everybody:'Everybody was happy that day.',
+  everyone:'Everyone likes her.',
+  nobody:'Nobody knows the answer.',
+  together:'Let us sing a song together.',
+  also:'She can also swim well.',
+  too:'I want to go too.',
+  very:'The film is very interesting.',
+  really:'Did you really see it?',
+  maybe:'Maybe it will rain tomorrow.',
+  always:'He is always late.',
+  usually:'I usually get up at six.',
+  often:'We often play after school.',
+  sometimes:'Sometimes I walk to school.',
+  never:'I have never been there.',
+  again:'Please say it again.',
+  still:'The baby is still asleep.',
+  already:'I have already finished it.',
+  yet:'I have not finished yet.',
+  just:'I have just seen him.',
+  only:'There is only one seat left.',
+  even:'Even a child can do it.',
+  quite:'The room is quite clean.',
+  almost:'It is almost eight o clock.',
+  together:'We sang together at the party.',
+  because:'I stayed home because it rained.',
+  so:'It was late, so we went home.',
+  but:'It is small but useful.',
+  and:'Bread and milk are on the table.',
+  or:'Tea or coffee?',
+  then:'Wash your hands and then eat.',
+  after:'We play games after school.',
+  before:'Wash your hands before meals.',
+  during:'I read during the holiday.',
+  while:'Please be quiet while I read.',
+  until:'Wait here until I come back.',
+  since:'I have studied here since 2020.',
+  through:'The river runs through the city.',
+  across:'Walk across the street carefully.',
+  along:'We walked along the river.',
+  around:'The earth moves around the sun.',
+  about:'This book is about animals.',
+  over:'A bridge is over the river.',
+  above:'The picture is above the sofa.',
+  below:'The temperature is below zero.',
+  between:'The cat is between the two boxes.',
+  among:'She sat among her friends.',
+  against:'Lean the stick against the wall.',
+  without:'I cannot do it without you.',
+  with:'Come with me, please.',
+  from:'He is from Canada.',
+  into:'The frog jumped into the pond.',
+  onto:'The cat jumped onto the table.',
+  off:'Keep off the grass.',
+  away:'The bird flew away.',
+  back:'Come back home early.',
+  next:'Next to the door is a mat.',
+  last:'He was the last to arrive.',
+  first:'First, wash the apples.'
+};
+
+/* 3) 例句兜底模板（词库无映射时用，保证每词都有例句） */
+window.v205Sentence=function v205Sentence(w){
+  var s=String(w||'').trim();
+  if(!s) return '';
+  if(V205_SENT[s.toLowerCase()]) return V205_SENT[s.toLowerCase()];
+  var low=s.toLowerCase();
+  if(low.indexOf(' ')>=0) return 'Can you use "'+s+'" in a sentence?';
+  var STEM={
+    apple:'The apple is red and sweet.',
+    banana:'The monkey peeled the banana.',
+    animal:'The panda is my favourite animal.',
+    family:'There are four people in my family.',
+    study:'I study English every evening.',
+    rain:'The rain falls on the green leaves.',
+    book:'This book is very interesting.',
+    food:'We eat healthy food every day.',
+    fruit:'Fruit is good for your health.',
+    flower:'The flower smells sweet.',
+    tree:'A bird is singing in the tree.',
+    school:'We go to school by bus.',
+    water:'Please give me a glass of water.',
+    run:'I can run faster than before.',
+    swim:'We swim in the pool in summer.',
+    jump:'The frog can jump very high.',
+    clean:'I clean my room every weekend.',
+    happy:'She looks very happy today.',
+    colour:'What colour is your new bag?',
+    color:'What color is your new bag?',
+    number:'Please count the numbers from one to ten.',
+    weather:'The weather is sunny and warm today.'
+  };
+  if(STEM[low]) return STEM[low];
+  for(var k in STEM){ if(STEM.hasOwnProperty(k) && low.length>k.length && low.indexOf(k)>=0) return STEM[k]; }
+  var isP=/[^aeiou]e$/.test(low);
+  if(/^(un|im|in|dis|re|pre)/.test(low)) return 'Do you know the meaning of this '+s+'?';
+  return 'This is a '+s+(isP?'':' word')+'. I can use it in a sentence.';
+}
+
+/* 4) 语速统一：0.8 = 正常，实际速率 = 存值 × 0.8125（默认 ≈0.65 慢速） */
+window.v205Rate=function v205Rate(){
+  var v=0.8;
+  try{ if(typeof getRate==='function') v=getRate(); }catch(e){}
+  v=parseFloat(v); if(!(v>=0.5&&v<=1.2)) v=0.8;
+  return Math.round(v*0.8125*1000)/1000;
+}
+
+/* 5) 整句朗读 */
+var __v205utter=null;
+window.v205SpeakSentence=function v205SpeakSentence(text){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var t=String(text||'').trim(); if(!t) return;
+  try{
+    var u=new SpeechSynthesisUtterance(t);
+    u.rate=v205Rate(); u.lang='en-US';
+    try{ var vs=speechSynthesis.getVoices()||[];
+      for(var i=0;i<vs.length;i++){ if(/en-US/i.test(vs[i].lang||'')){ u.voice=vs[i]; break; } }
+    }catch(e){}
+    __v205utter=u;
+    speechSynthesis.speak(u);
+  }catch(e){}
+  /* 真人音频不可用时兜底：若 AUDIO 开着，仍用 TTS 读整句 */
+}
+
+/* 6) 例句行 DOM（替换原近义词/形近词行） */
+window.v205RenderSentence=function v205RenderSentence(word){
+  var box=document.getElementById('relbox');
+  if(!box) return;
+  var s=v205Sentence(word);
+  if(!s){ box.innerHTML=''; return; }
+  box.innerHTML='<div class="v205ex">'
+    + '<span class="v205ext">'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'
+    + '<button class="v205spk" id="v205Spk" title="播放整句" aria-label="播放整句">'
+    + '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" '
+    + 'stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/>'
+    + '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
+    + '</button></div>';
+  var b=document.getElementById('v205Spk');
+  if(b) b.onclick=function(ev){ ev.stopPropagation(); ev.preventDefault(); v205SpeakSentence(s); };
+}
+
+/* 7) 音节：先查硬映射 */
+window.v205Syllabify=function v205Syllabify(w){
+  var k=String(w||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(V205_SYLL[k]) return V205_SYLL[k].split('-');
+  try{ return syllabify(w); }catch(e){ return [w]; }
+}
+
+/* 8) 调色盘（真人/机器）移进齿轮面板：隐藏旧的，面板里补一项 */
+function v205MovePalette(){
+  try{
+    var old=document.getElementById('setOpen');
+    /* 旧悬浮调色盘按钮：隐藏 */
+    var cand=document.querySelectorAll('button,div');
+    for(var i=0;i<cand.length;i++){
+      var el=cand[i], t=(el.title||'')+(el.getAttribute('aria-label')||'')+(el.className||'');
+      if(/调色|palette|realBtn|音色|真人发音切换/i.test(t) && el.id!=='setOpen'){
+        el.style.setProperty('display','none','important');
       }
-    }catch(e){}
-    return 0;
-  }
-  function hookTTS(){
-    var n=0;
-    n+=_wrap(window.TTS,'say');
-    try{ if(window.PH && PH.TTS) n+=_wrap(PH.TTS,'say'); }catch(e){}
-    return n;
-  }
+    }
+    var rb=document.getElementById('realBtn');
+    if(rb) rb.style.setProperty('display','none','important');
+  }catch(e){}
+}
 
-  /* 2) 滑块松手：立即用新语速重播当前词（原来仅在自动播放开启时才重播） */
-  function hookSlider(){
+/* 9) 样式：例句行 + 隐藏近义词行 + 隐藏悬浮调色盘 */
+var V205_CSS=''
+  + '.relbox .relrow{display:none !important;}'
+  + '.v205ex{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;'
+  + 'margin-top:10px;padding:7px 10px;border-radius:10px;background:rgba(143,163,188,.10);'
+  + 'font-size:13px;line-height:1.55;color:#5B7192;font-weight:600;max-width:94%;}'
+  + '.v205ext{font-style:italic;letter-spacing:.1px;}'
+  + '.v205spk{flex:0 0 auto;width:24px;height:24px;padding:0;border:none;border-radius:50%;'
+  + 'background:rgba(76,140,90,.14);color:#3F7A50;cursor:pointer;display:inline-flex;'
+  + 'align-items:center;justify-content:center;}'
+  + '.v205spk:active{transform:scale(.92);}'
+  + '#realBtn,.v58spkBtn{display:none !important;visibility:hidden !important;}'
+  + '';
+try{ var _s=document.createElement('style'); _s.textContent=V205_CSS; document.head.appendChild(_s); }catch(e){}
+
+/* 10) 启动：覆盖音节函数 + 渲染例句 + 首次自动播报 */
+(function v205Init(){
+  try{
+    if(typeof window.syllabify==='function' || typeof syllabify==='function'){
+      var _orig=(typeof syllabify==='function')?syllabify:null;
+      window.__v205origSyll=_orig;
+      window.syllabify=function(w){ return v205Syllabify(w); };
+      try{ syllabify=window.syllabify; }catch(e){}
+    }
+  }catch(e){}
+  function boot(){
+    try{ v205MovePalette(); }catch(e){}
     try{
-      var rg=document.getElementById('v200rate'); if(!rg||rg.__v204) return;
-      rg.__v204=1;
-      rg.addEventListener('change', function(){
-        try{
-          if(typeof speechSynthesis!=='undefined') speechSynthesis.cancel();
-          if(window.AUDIO&&AUDIO.stop) AUDIO.stop();
-          var w=(typeof queue!=='undefined'&&queue[qi])?queue[qi].w:null;
-          if(w && typeof playWordRepeat==='function') { try{ PH.TTS.say(String(w).toLowerCase(), realRate()); }catch(e){ playWordRepeat(String(w).toLowerCase()); } }
-        }catch(e){}
-      });
+      var cur=(typeof curWord==='function')?curWord():null;
+      if(cur) v205RenderSentence(cur.w||cur);
     }catch(e){}
   }
-
-  /* 3) 首次进入：约1.1秒后自动念第一个词 */
-  function firstPlay(){
-    if(window.__v204First) return;
-    window.__v204First=1;
-    setTimeout(function(){
-      try{
-        if(!getAuto()) return;
-        var w=(typeof queue!=='undefined'&&queue[qi])?queue[qi].w:null;
-        if(!w){
-          var c=document.getElementById('word');
-          w=c?(c.textContent||'').trim():null;
-        }
-        if(w && typeof playWordRepeat==='function') { try{ PH.TTS.say(String(w).toLowerCase(), realRate()); }catch(e){ playWordRepeat(String(w).toLowerCase()); } }
-      }catch(e){}
-    },1100);
-  }
-
-  function boot(){ hookTTS(); hookSlider(); firstPlay(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
   else boot();
-  [300,800,1500,2500].forEach(function(t){ setTimeout(function(){ hookTTS(); hookSlider(); },t); });
-  window.__v204={rate:realRate,hookTTS:hookTTS};
+  setTimeout(boot,400); setTimeout(boot,1200);
+  /* 首次进入自动播报当前词（约 1.1s） */
+  setTimeout(function(){
+    try{
+      if(typeof getAuto==='function' && !getAuto()) return;
+      var cur=(typeof curWord==='function')?curWord():null;
+      var n=(cur&&(cur.w||cur))||null;
+      if(n && typeof playWordRepeat==='function') playWordRepeat(String(n).toLowerCase(), v205Rate());
+    }catch(e){}
+  },1100);
 })();
+/* ==================== v205 重构块结束 ==================== */
+
 </script>
 </body>
 </html>
